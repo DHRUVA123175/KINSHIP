@@ -1,0 +1,55 @@
+# The .kiro/ directory is part of the product and is always committed.
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+.pytest_cache/
+.ruff_cache/
+.hypothesis/
+.coverage
+.coverage.*
+htmlcov/
+.pyright/
+
+# Local data (dev SQLite, checkpoints, vector store)
+*.sqlite
+*.sqlite3
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+*.db
+chromadb_local/
+var/
+
+# Node / Next.js
+node_modules/
+frontend/.next/
+frontend/out/
+frontend/next-env.d.ts
+*.tsbuildinfo
+npm-debug.log*
+pnpm-debug.log*
+.vercel/
+
+# Playwright
+test-results/
+playwright-report/
+playwright/.cache/
+
+# Deploy tooling
+.modal/
+.fly/
+
+# Editors and OS
+.DS_Store
+.idea/
+*.swp

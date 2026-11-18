@@ -1,0 +1,58 @@
+# KINSHIP runtime hook manifest. Schema: .kiro/specs/outer-graph.md, section 7.
+schema_version: 1
+name: inbound-whatsapp
+description: >
+  Inbound WhatsApp message from Twilio for App A. Verifies the signature, resolves the caregiver
+  and the care recipient the conversation is about, stores media by reference, and starts a run.
+  The deterministic red-flag pre-screen runs before any LLM call.
+enabled: true
+
+trigger:
+  type: event
+  source: twilio
+  event: whatsapp.message.received
+  route: /v1/webhooks/twilio/whatsapp
+  auth:
+    scheme: twilio_signature
+    reject_status: 403
+  respond:
+    status: 200
+    body: empty_twiml
+
+target:
+  app: a_family_caregiver
+  node: inbound_event_router
+  route_hint: null
+
+selector:
+  resolve_caregiver_by: sender_whatsapp_e164
+  resolve_subject_by: active_conversation_subject   # caregivers with several subjects pick one via quick reply
+  unknown_sender_reply_template: unknown_sender
+
+payload:
+  event_type: channel_event
+  channel: whatsapp
+  provider: twilio
+  provider_message_id: "{form.MessageSid}"
+  subject_id: "{resolved.subject_id}"
+  actor: "user:{resolved.caregiver_id}"
+  text: "{form.Body}"
+  media:
+    count: "{form.NumMedia}"
+    store: by_reference              # downloaded to blob storage; never inlined into graph state
+    allowed_types: [image/jpeg, image/png, application/pdf]
+  session_window_open_until: "{received_at + PT24H}"   # WhatsApp customer-care window
+  prescreen:
+    red_flag_matcher: kb://a_family_caregiver/red_flags
+
+guards:
+  - reason: opt-out keyword
+    when: "upper(form.Body).strip() in ['STOP', 'UNSUBSCRIBE']"
+    action: record_opt_out
+
+idempotency_key: "inbound-whatsapp:{form.MessageSid}"
+
+observability:
+  log_event: inbound_received
+  span_name: hook.inbound_whatsapp
+  redact_fields: [form.Body, form.From, form.MediaUrl0]

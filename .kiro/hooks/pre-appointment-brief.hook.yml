@@ -1,0 +1,50 @@
+# KINSHIP runtime hook manifest. Schema: .kiro/specs/outer-graph.md, section 7.
+schema_version: 1
+name: pre-appointment-brief
+description: >
+  App A pre-appointment brief. 24 hours before each scheduled appointment, assemble what changed
+  since the last visit with this provider, open questions, current medication list, and drift
+  findings relevant to the specialty, so the caregiver walks in prepared.
+enabled: true
+
+trigger:
+  type: relative
+  anchor_event: appointment_scheduled     # re-anchored automatically when the appointment moves
+  anchor_time_field: payload.starts_at    # offset from the appointment start, not event time
+  offset: -PT24H
+  misfire_grace_seconds: 14400            # if missed by more than 4 hours, skip; a late brief misleads
+
+target:
+  app: a_family_caregiver
+  node: inbound_event_router
+  route_hint: plan
+
+selector:
+  subject_status: active
+  appointment_status: scheduled
+
+payload:
+  event_type: scheduled_wake
+  wake_kind: pre_appointment_brief
+  subject_id: "{subject_id}"
+  appointment_event_id: "{anchor.event_id}"
+  provider: "{anchor.payload.provider_ref}"
+  specialty: "{anchor.payload.specialty}"
+  since: "{derived.last_visit_with(anchor.payload.provider_ref).occurred_at}"
+  plan_goals:
+    - summarize_changes_since_last_visit
+    - list_current_medications_with_recent_changes
+    - list_open_questions_for_provider
+    - include_relevant_drift_findings
+  deliver_to:
+    channels: [web, whatsapp]
+
+guards:
+  - reason: appointment cancelled or completed
+    when: "events.any(kind in ['appointment_cancelled', 'appointment_completed'] and causation_id == anchor.event_id)"
+
+idempotency_key: "pre-appointment-brief:{anchor.event_id}:{anchor.payload.starts_at}"
+
+observability:
+  log_event: hook_fired
+  span_name: hook.pre_appointment_brief

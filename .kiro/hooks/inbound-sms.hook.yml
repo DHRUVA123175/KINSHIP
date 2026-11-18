@@ -1,0 +1,53 @@
+# KINSHIP runtime hook manifest. Schema: .kiro/specs/outer-graph.md, section 7.
+schema_version: 1
+name: inbound-sms
+description: >
+  Inbound SMS from Twilio. The webhook verifies the Twilio signature, maps the sender to a subject,
+  and starts a run. The deterministic danger-sign pre-screen runs before any LLM call, so a
+  danger sign is never lost to a model or network failure.
+enabled: true
+
+trigger:
+  type: event
+  source: twilio
+  event: message.received
+  route: /v1/webhooks/twilio/sms     # FastAPI route; POST, application/x-www-form-urlencoded
+  auth:
+    scheme: twilio_signature          # X-Twilio-Signature, HMAC-SHA1 with TWILIO_AUTH_TOKEN
+    reject_status: 403
+  respond:
+    status: 200
+    body: empty_twiml                 # acknowledge fast; replies go out asynchronously
+
+target:
+  app: b_post_discharge
+  node: inbound_event_router
+  route_hint: null                    # intent_classifier decides; pre-screen may force escalate
+
+selector:
+  resolve_subject_by: sender_phone_e164   # lookup by hashed phone; unknown senders get a safe reply
+  unknown_sender_reply_template: unknown_sender
+
+payload:
+  event_type: channel_event
+  channel: sms
+  provider: twilio
+  provider_message_id: "{form.MessageSid}"
+  subject_id: "{resolved.subject_id}"
+  text: "{form.Body}"
+  received_at: "{received_at}"
+  in_reply_to_checkin: "{resolved.open_checkin_id}"   # null when unsolicited
+  prescreen:
+    danger_sign_matcher: kb://b_post_discharge/danger_signs   # locale-aware synonyms
+
+guards:
+  - reason: carrier opt-out keyword; stop all outbound and record consent change
+    when: "upper(form.Body).strip() in ['STOP', 'UNSUBSCRIBE']"
+    action: record_opt_out
+
+idempotency_key: "inbound-sms:{form.MessageSid}"   # Twilio retries the webhook on timeouts
+
+observability:
+  log_event: inbound_received
+  span_name: hook.inbound_sms
+  redact_fields: [form.Body, form.From]

@@ -1,0 +1,53 @@
+# KINSHIP runtime hook manifest. Schema: .kiro/specs/outer-graph.md, section 7.
+schema_version: 1
+name: day-30-checkin
+description: >
+  App B day-30 post-discharge check-in and close-out reflection. Sends the final scheduled SMS
+  check-in, reflects over the full 30-day window, and asks the CHW to confirm follow-up closure
+  or extend monitoring.
+enabled: true
+
+trigger:
+  type: relative
+  anchor_event: discharge_recorded
+  offset: P30D
+  at_local_time: "10:00"
+  misfire_grace_seconds: 172800
+
+target:
+  app: b_post_discharge
+  node: inbound_event_router
+  route_hint: reflect
+
+selector:
+  subject_status: active
+  discharge_status: in_followup
+
+payload:
+  event_type: scheduled_wake
+  wake_kind: post_discharge_checkin
+  checkin_day: 30
+  subject_id: "{subject_id}"
+  discharge_event_id: "{anchor.event_id}"
+  checkin:
+    channel: sms
+    template: checkin.day30
+    expects_reply: true
+    reply_window_hours: 48
+  reflection:
+    window: full_followup        # discharge to now, not just since day 14
+  closeout:
+    requires_chw_confirmation: true   # closure is a human decision, never automatic
+  refresh_chw_briefing: true
+
+guards:
+  - reason: patient readmitted or follow-up closed
+    when: "derived.care_plan.status in ['readmitted', 'closed']"
+  - reason: duplicate check-in
+    when: "events.any(kind == 'checkin_sent' and payload.checkin_day == 30)"
+
+idempotency_key: "day-30-checkin:{subject_id}:{anchor.event_id}"
+
+observability:
+  log_event: hook_fired
+  span_name: hook.day_30_checkin
