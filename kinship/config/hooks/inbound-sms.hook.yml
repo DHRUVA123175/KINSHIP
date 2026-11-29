@@ -1,0 +1,49 @@
+format_version: 1
+schema_version: 1
+name: inbound-sms
+description: 'Inbound SMS from Twilio. The webhook verifies the Twilio signature,
+  maps the sender to a subject, and starts a run. The deterministic danger-sign pre-screen
+  runs before any LLM call, so a danger sign is never lost to a model or network failure.
+
+  '
+enabled: true
+trigger:
+  type: event
+  source: twilio
+  event: message.received
+  route: /v1/webhooks/twilio/sms
+  auth:
+    scheme: twilio_signature
+    reject_status: 403
+  respond:
+    status: 200
+    body: empty_twiml
+target:
+  app: b_post_discharge
+  node: inbound_event_router
+  route_hint: null
+selector:
+  resolve_subject_by: sender_phone_e164
+  unknown_sender_reply_template: unknown_sender
+payload:
+  event_type: channel_event
+  channel: sms
+  provider: twilio
+  provider_message_id: '{form.MessageSid}'
+  subject_id: '{resolved.subject_id}'
+  text: '{form.Body}'
+  received_at: '{received_at}'
+  in_reply_to_checkin: '{resolved.open_checkin_id}'
+  prescreen:
+    danger_sign_matcher: kb://b_post_discharge/danger_signs
+guards:
+- reason: carrier opt-out keyword; stop all outbound and record consent change
+  when: upper(form.Body).strip() in ['STOP', 'UNSUBSCRIBE']
+  action: record_opt_out
+idempotency_key: inbound-sms:{form.MessageSid}
+observability:
+  log_event: inbound_received
+  span_name: hook.inbound_sms
+  redact_fields:
+  - form.Body
+  - form.From

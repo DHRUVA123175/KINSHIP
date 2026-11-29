@@ -1,0 +1,12 @@
+topic: medication_adherence
+key_points:
+  - name the medicine or packet
+  - explain when it will be taken
+  - explain what to do when unsure
+scoring_rules:
+  name_the_medicine: 0.34
+  explain_timing: 0.33
+  ask_for_help_when_unsure: 0.33
+pass_threshold: 0.8
+source: "https://www.ahrq.gov/health-literacy/improve/precautions/tool5.html"
+reviewer: "KINSHIP health-education review queue"

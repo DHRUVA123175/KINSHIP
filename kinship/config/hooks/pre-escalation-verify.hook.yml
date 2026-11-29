@@ -1,0 +1,41 @@
+format_version: 1
+schema_version: 1
+name: pre-escalation-verify
+description: 'Graph-internal lifecycle hook. Before any escalation reaches the HITL
+  confirmation gate or a channel, run the independent escalation verifier over the
+  cited evidence. The verifier may raise the level; it may never lower it. A downward
+  disagreement goes to the human with both views. The user-facing emergency safety
+  message is not held by this hook.
+
+  '
+enabled: true
+trigger:
+  type: lifecycle
+  before: hitl_escalation_gate
+  when: state.escalation is not None and state.escalation.level != 'none'
+  blocking: true
+target:
+  app: '*'
+  node: escalation_verifier
+  route_hint: escalate
+payload:
+  run_id: '{state.run_id}'
+  subject_id: '{state.subject_id}'
+  decision: '{state.escalation}'
+  signals: '{state.escalation_signals}'
+  policy_version: '{state.escalation.policy_version}'
+  verifier:
+    temperature: 0
+    prompt: kinship.skeleton.policies.verification:ESCALATION_VERIFIER_PROMPT
+    timeout_seconds: 20
+    on_timeout: keep_original_and_flag_for_human
+exemptions:
+- reason: emergency instructions to the user are never gated (safety-rules.md, rule
+    5)
+  applies_to: state.escalation.user_safety_message
+guards: []
+idempotency_key: pre-escalation-verify:{state.run_id}:{state.escalation.policy_version}
+observability:
+  log_event: escalation_verified
+  span_name: hook.pre_escalation_verify
+  record_event_kind: verification_recorded

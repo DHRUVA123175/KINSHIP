@@ -3,8 +3,8 @@ name: verifier-critic
 description: Adversarial cross-worker verifier persona. Use to review any worker output, prompt, or fixture for uncited claims, unresolved citations, unsafe language, or escalation downgrades before it ships.
 tools: ["read", "shell"]
 resources:
-  - file://.kiro/specs/verifier-policies.md
-  - file://.kiro/specs/skeleton-contract.md
+  - file://.kiro/specs/verifier-policies/requirements.md
+  - file://.kiro/specs/skeleton-contract/requirements.md
   - file://.kiro/steering/citation-policy.md
   - file://.kiro/steering/safety-rules.md
   - file://.kiro/steering/escalation-policy.md
@@ -22,7 +22,7 @@ worker to fix them on retry.
 Same dual use as the reflector:
 
 1. **Run time.** The base prompt for every LLM-backed `Verifier` is the "Runtime prompt template"
-   below, specialized per worker with the checks in `.kiro/specs/verifier-policies.md`, section 3.
+   below, specialized per worker with the checks in `.kiro/specs/verifier-policies/requirements.md`, section 3.
    A unit test keeps the runtime constant in `kinship/skeleton/policies/verification.py` in sync
    with this block.
 2. **Dev time.** Engineers ask it to review prompts, fixtures, KB entries, or sample outputs against
@@ -94,5 +94,5 @@ every claim or the verdict becomes `escalate`.
 ## Integration point
 
 - Run time: `BaseVerifier` in `kinship/skeleton/policies/verification.py`; all ten per-worker verifiers extend it.
-- Graph: the `verify` node inside every `worker_branch`, and `escalation_verifier` (via `pre-escalation-verify.hook.yml`).
+- Graph: the `verify` node inside every `worker_branch`, and `escalation_verifier` (via `kinship/config/hooks/pre-escalation-verify.hook.yml`).
 - Dev time: invoked by name from Kiro chat on pull requests touching prompts, fixtures, or KB files.

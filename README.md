@@ -13,7 +13,7 @@ One skeleton spawns two products:
 | Channels | Web, WhatsApp | SMS, USSD, web (CHW) |
 | Workers | MedSafety, SymptomTriage, BenefitsNav, FamilyComms, CarePlanReflector | DischargeParser, HealthEducator, AdherenceMonitor, DangerSignTriage, CHWBriefing |
 | Rhythm | Weekly reflection, pre-appointment briefs | Day 7, 14, 30 check-ins, pre-visit CHW briefs |
-| Spec | [`.kiro/specs/app-a-family-caregiver.md`](.kiro/specs/app-a-family-caregiver.md) | [`.kiro/specs/app-b-post-discharge.md`](.kiro/specs/app-b-post-discharge.md) |
+| Spec | [`.kiro/specs/app-a-family-caregiver/requirements.md`](.kiro/specs/app-a-family-caregiver/requirements.md) | [`.kiro/specs/app-b-post-discharge/requirements.md`](.kiro/specs/app-b-post-discharge/requirements.md) |
 
 The apps differ only in roster, persona, knowledge base, channel mix, and escalation policy.
 Everything else is the shared skeleton.
@@ -52,10 +52,10 @@ inbound event (user turn | scheduled wake | channel webhook)
 - **Async throughout.** `AsyncSqliteSaver` in dev, `AsyncPostgresSaver` in prod. The sync
   saver breaks streaming and is banned.
 
-Specs: [skeleton contract](.kiro/specs/skeleton-contract.md),
-[outer graph](.kiro/specs/outer-graph.md), [memory tiers](.kiro/specs/memory-tiers.md),
-[reflector](.kiro/specs/reflector-drift-detection.md),
-[verifiers](.kiro/specs/verifier-policies.md), [HITL](.kiro/specs/hitl-interrupts.md).
+Specs: [skeleton contract](.kiro/specs/skeleton-contract/requirements.md),
+[outer graph](.kiro/specs/outer-graph/requirements.md), [memory tiers](.kiro/specs/memory-tiers/requirements.md),
+[reflector](.kiro/specs/reflector-drift-detection/requirements.md),
+[verifiers](.kiro/specs/verifier-policies/requirements.md), [HITL](.kiro/specs/hitl-interrupts/requirements.md).
 
 ## Repository layout
 
@@ -109,7 +109,7 @@ The `.kiro/` directory is part of the product and is committed:
 - **Custom agents**: `skeleton-architect` scaffolds a new app variant; `care-plan-reflector`
   and `verifier-critic` double as the source of the runtime system prompts.
 - **Hook manifests** declare KINSHIP's scheduled and event-driven wake-ups.
-- **MCP**: the tool registry manifest, served as an MCP server.
+- **MCP**: Kiro's workspace server definition is `.kiro/settings/mcp.json`; the runtime tool manifest is `kinship/skeleton/tools/manifest.json`.
 - **Property-based tests** for the release-blocking invariants.
 
 See [`.kiro/powers/README.md`](.kiro/powers/README.md) for the feature map. The full Kiro

@@ -1,0 +1,20 @@
+- code: OBSTETRIC_HEAVY_BLEEDING
+  synonyms: ["heavy bleeding", "bleeding after birth", "kutokwa damu nyingi baada ya kujifungua", "sangrado abundante posparto"]
+  level: emergency
+  source: "https://www.who.int/publications/i/item/9789241548502"
+  reviewer: "KINSHIP maternal-health review queue"
+- code: OBSTETRIC_SEVERE_HEADACHE
+  synonyms: ["severe headache after birth", "headache with visual changes", "maumivu makali ya kichwa", "dolor de cabeza intenso"]
+  level: urgent
+  source: "https://www.who.int/publications/i/item/9789241548502"
+  reviewer: "KINSHIP maternal-health review queue"
+- code: OBSTETRIC_VISION_CHANGES
+  synonyms: ["blurred vision", "seeing spots", "kuona ukungu", "visión borrosa"]
+  level: urgent
+  source: "https://www.who.int/publications/i/item/9789241548502"
+  reviewer: "KINSHIP maternal-health review queue"
+- code: OBSTETRIC_FEVER
+  synonyms: ["fever after birth", "hot and shivering", "homa baada ya kujifungua", "fiebre posparto"]
+  level: urgent
+  source: "https://www.who.int/publications/i/item/9789241548502"
+  reviewer: "KINSHIP maternal-health review queue"

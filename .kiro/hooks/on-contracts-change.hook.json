@@ -1,0 +1,17 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "on-contracts-change",
+      "description": "Run strict Pyright when the immutable skeleton contracts change.",
+      "trigger": "PostFileSave",
+      "matcher": "(^|/)kinship/skeleton/contracts\\.py$",
+      "action": {
+        "type": "command",
+        "command": "uv run pyright kinship/skeleton/contracts.py"
+      },
+      "timeout": 60,
+      "enabled": true
+    }
+  ]
+}

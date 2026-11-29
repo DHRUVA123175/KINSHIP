@@ -8,7 +8,7 @@ inclusion: always
 > content are synthetic and are not knowledge-base sources.
 
 How KINSHIP decides when to escalate, to whom, and how fast. The executable form is the
-`EscalationPolicy` protocol (`.kiro/specs/skeleton-contract.md`, section 9); app tables are in
+`EscalationPolicy` protocol (`.kiro/specs/skeleton-contract/requirements.md`, section 9); app tables are in
 each app spec. This file states the rules every implementation and prompt must respect.
 
 ## 1. Levels
@@ -38,7 +38,7 @@ each app spec. This file states the rules every implementation and prompt must r
 - **Max wins.** Final level = max(rule level, worker level, verifier level).
 - **Safety message is never gated.** `EMERGENCY` user instructions go out before any HITL pause.
 - **Every escalation is cited.** The rationale claims cite the triggering events and the KB entry.
-- **Pre-escalation verify.** Every decision passes `escalation_verifier` (`pre-escalation-verify.hook.yml`).
+- **Pre-escalation verify.** Every decision passes `escalation_verifier` (`kinship/config/hooks/pre-escalation-verify.hook.yml`).
 - **No dead ends.** Every escalation names a concrete next action and a reachable target. If the
   target is unreachable (no contact on file), escalate to the next role and tell the user.
 - **Deduplicate, do not suppress.** A repeat of an open flag updates the flag and its evidence; it

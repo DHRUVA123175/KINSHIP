@@ -1,7 +1,8 @@
 """Repository contract tests: the .kiro/ directory and scaffold stay well-formed.
 
 These guard Phase 0 invariants that later phases rely on: hook manifests match the schema in
-.kiro/specs/outer-graph.md (section 7), the MCP manifest lists every tool the app specs require,
+.kiro/specs/kinship-scheduler/requirements.md,
+the MCP manifest lists every tool the app specs require,
 steering files carry valid Kiro front matter, and .kiro/ is never gitignored.
 """
 
@@ -33,13 +34,29 @@ EXPECTED_TOOLS = {
 }
 PROTOCOLS = ("Worker", "Verifier", "Channel", "ToolRegistry", "MemoryBackend", "EscalationPolicy")
 
-HOOK_FILES = sorted((KIRO / "hooks").glob("*.hook.yml"))
+HOOK_FILES = sorted((ROOT / "kinship" / "config" / "hooks").glob("*.hook.yml"))
+IDE_HOOK_FILES = sorted((KIRO / "hooks").glob("*.hook.json"))
 STEERING_FILES = sorted((KIRO / "steering").glob("*.md"))
+SPEC_NAMES = {
+    "skeleton-contract",
+    "outer-graph",
+    "memory-tiers",
+    "app-a-family-caregiver",
+    "app-b-post-discharge",
+    "reflector-drift-detection",
+    "verifier-policies",
+    "hitl-interrupts",
+    "kinship-scheduler",
+    "api-backend",
+    "frontend-web",
+    "observability",
+    "deployment",
+}
 
 
-def _load_yaml(path: Path) -> dict[str, Any]:
-    loaded: object = yaml.safe_load(path.read_text(encoding="utf-8"))
-    assert isinstance(loaded, dict), f"{path.name} must be a YAML mapping"
+def _load_json(path: Path) -> dict[str, Any]:
+    loaded: object = json.loads(path.read_text(encoding="utf-8"))
+    assert isinstance(loaded, dict), f"{path.name} must be a JSON mapping"
     return cast("dict[str, Any]", loaded)
 
 
@@ -52,14 +69,17 @@ def _front_matter(path: Path) -> dict[str, Any]:
     return cast("dict[str, Any]", loaded)
 
 
-def test_eight_hook_manifests_exist() -> None:
+def test_eight_scheduler_manifests_exist() -> None:
     assert len(HOOK_FILES) == 8
 
 
 @pytest.mark.parametrize("path", HOOK_FILES, ids=lambda p: p.name)
-def test_hook_manifest_schema(path: Path) -> None:
-    hook = _load_yaml(path)
-    assert set(hook) >= HOOK_REQUIRED
+def test_scheduler_manifest_schema(path: Path) -> None:
+    loaded: object = yaml.safe_load(path.read_text(encoding="utf-8"))
+    assert isinstance(loaded, dict)
+    hook = cast("dict[str, Any]", loaded)
+    assert set(hook) >= {"format_version", *HOOK_REQUIRED}
+    assert hook["format_version"] == 1
     assert hook["schema_version"] == 1
     assert hook["name"] == path.name.removesuffix(".hook.yml")
     trigger = cast("dict[str, Any]", hook["trigger"])
@@ -71,17 +91,66 @@ def test_hook_manifest_schema(path: Path) -> None:
     assert "idempotency_key" in hook
 
 
+def test_native_ide_hooks_use_kiro_schema() -> None:
+    assert {path.name for path in IDE_HOOK_FILES} == {
+        "on-spec-change.hook.json",
+        "on-contracts-change.hook.json",
+    }
+    for path in IDE_HOOK_FILES:
+        hook = _load_json(path)
+        assert set(hook) == {"version", "hooks"}
+        assert hook["version"] == "v1"
+        definitions = cast("list[dict[str, Any]]", hook["hooks"])
+        assert len(definitions) == 1
+        definition = definitions[0]
+        assert definition["trigger"] == "PostFileSave"
+        assert definition["action"]["type"] == "command"
+        assert definition["action"]["command"].startswith("uv run")
+
+
 def test_mcp_manifest_lists_every_registry_tool() -> None:
     manifest = cast(
         "dict[str, Any]",
-        json.loads((KIRO / "mcp" / "kinship-tools.mcp.json").read_text(encoding="utf-8")),
+        json.loads(
+            (ROOT / "kinship" / "skeleton" / "tools" / "manifest.json").read_text(encoding="utf-8")
+        ),
     )
     tools = cast("list[dict[str, Any]]", manifest["tools"])
     assert {t["name"] for t in tools} == EXPECTED_TOOLS
     for tool in tools:
         assert tool["sideEffect"] in {"read", "write", "external_send"}
         assert tool["inputSchema"]["type"] == "object"
-    assert "kinship-tools" in manifest["mcpServers"]
+    assert (
+        "kinship-tools"
+        in json.loads((KIRO / "settings" / "mcp.json").read_text(encoding="utf-8"))["mcpServers"]
+    )
+
+
+def test_native_spec_folders_exist() -> None:
+    folders = {p.name for p in (KIRO / "specs").iterdir() if p.is_dir()}
+    assert folders == SPEC_NAMES
+    for name in SPEC_NAMES:
+        assert {p.name for p in (KIRO / "specs" / name).iterdir()} == {
+            "requirements.md",
+            "design.md",
+            "tasks.md",
+        }
+    assert not list((KIRO / "specs").glob("*.md"))
+
+
+def test_scheduler_spec_documents_product_config_location() -> None:
+    scheduler = (KIRO / "specs" / "kinship-scheduler" / "requirements.md").read_text()
+    assert "kinship/config/hooks/*.hook.yml" in scheduler
+    assert "not a Kiro IDE hook definition" in scheduler
+    assert "format_version: 1" in scheduler
+
+
+def test_mcp_uses_kiro_workspace_schema() -> None:
+    config = _load_json(KIRO / "settings" / "mcp.json")
+    assert set(config) == {"mcpServers"}
+    server = config["mcpServers"]["kinship-tools"]
+    assert server["command"] == "uv"
+    assert server["args"][:3] == ["run", "python", "-m"]
 
 
 @pytest.mark.parametrize("path", STEERING_FILES, ids=lambda p: p.name)
@@ -93,7 +162,7 @@ def test_steering_front_matter(path: Path) -> None:
 
 
 def test_skeleton_contract_defines_six_protocols() -> None:
-    spec = (KIRO / "specs" / "skeleton-contract.md").read_text(encoding="utf-8")
+    spec = (KIRO / "specs" / "skeleton-contract" / "requirements.md").read_text(encoding="utf-8")
     for name in PROTOCOLS:
         assert f"class {name}(Protocol):" in spec
 

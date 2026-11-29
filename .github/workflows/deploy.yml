@@ -1,7 +1,16 @@
-# Deploy the API to Modal on every push to main.
-# Phase 0: the Modal app (deploy/modal_app.py) does not exist yet, so the deploy step reports a
-# skip instead of failing. Phase 8 adds the app and removes the existence check.
 name: Deploy
+
+# On merge to main: run CI, then deploy to staging and smoke-test it, then deploy to production.
+# Production waits for the `production` environment's required reviewers.
+#
+# Each GitHub environment (staging, production) holds its own secrets with the same names:
+#   SUPABASE_DATABASE_URL  Supabase Postgres URL (session pooler or direct, port 5432)
+#   MODAL_TOKEN_ID, MODAL_TOKEN_SECRET
+#   VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID
+# and these variables:
+#   MODAL_ENVIRONMENT      Modal environment holding the `kinship-prod` secret (staging | main)
+#   API_URL, WEB_URL       Public URLs used by the smoke test
+# Nothing secret is written to logs: every value is passed through env, never echoed.
 
 on:
   push:
@@ -13,40 +22,22 @@ permissions:
 
 concurrency:
   group: deploy-main
-  cancel-in-progress: false   # never interrupt a deploy midway
+  cancel-in-progress: false # never interrupt a migration or a deploy halfway
 
 jobs:
-  modal:
-    name: Deploy to Modal
-    runs-on: ubuntu-latest
-    environment: production
-    env:
-      UV_FROZEN: "1"
-      MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
-      MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
-    steps:
-      - uses: actions/checkout@v7
+  ci:
+    uses: ./.github/workflows/ci.yml
 
-      - name: Check deploy prerequisites
-        id: prereq
-        run: |
-          if [ ! -f deploy/modal_app.py ]; then
-            echo "::notice::deploy/modal_app.py not present yet (added in Phase 8); skipping deploy."
-            echo "ready=false" >> "$GITHUB_OUTPUT"
-          elif [ -z "${MODAL_TOKEN_ID}" ] || [ -z "${MODAL_TOKEN_SECRET}" ]; then
-            echo "::error::MODAL_TOKEN_ID and MODAL_TOKEN_SECRET repository secrets are required."
-            exit 1
-          else
-            echo "ready=true" >> "$GITHUB_OUTPUT"
-          fi
+  staging:
+    needs: ci
+    uses: ./.github/workflows/deploy-environment.yml
+    with:
+      environment: staging
+    secrets: inherit
 
-      - uses: astral-sh/setup-uv@v10
-        if: steps.prereq.outputs.ready == 'true'
-        with:
-          enable-cache: true
-
-      - name: Deploy
-        if: steps.prereq.outputs.ready == 'true'
-        run: |
-          uv sync --group deploy
-          uv run modal deploy deploy/modal_app.py
+  production:
+    needs: staging
+    uses: ./.github/workflows/deploy-environment.yml
+    with:
+      environment: production
+    secrets: inherit

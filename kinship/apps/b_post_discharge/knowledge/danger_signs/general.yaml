@@ -1,0 +1,30 @@
+- code: GENERAL_BREATHING_DIFFICULTY
+  synonyms: ["difficulty breathing", "shortness of breath", "kupumua kwa shida", "dificultad para respirar"]
+  level: emergency
+  source: "https://www.who.int/teams/integrated-health-services/clinical-services-and-systems"
+  reviewer: "KINSHIP local clinical review queue"
+- code: GENERAL_UNCONSCIOUSNESS
+  synonyms: ["unconscious", "not waking", "amepoteza fahamu", "inconsciente"]
+  level: emergency
+  source: "https://www.who.int/teams/integrated-health-services/clinical-services-and-systems"
+  reviewer: "KINSHIP local clinical review queue"
+- code: GENERAL_CONVULSION
+  synonyms: ["convulsion", "seizure", "degedege", "convulsión"]
+  level: emergency
+  source: "https://www.who.int/teams/integrated-health-services/clinical-services-and-systems"
+  reviewer: "KINSHIP local clinical review queue"
+- code: GENERAL_SEVERE_BLEEDING
+  synonyms: ["severe bleeding", "bleeding that will not stop", "kutokwa damu nyingi", "sangrado abundante"]
+  level: emergency
+  source: "https://www.who.int/teams/integrated-health-services/clinical-services-and-systems"
+  reviewer: "KINSHIP local clinical review queue"
+- code: GENERAL_HIGH_FEVER
+  synonyms: ["high fever", "fever that persists", "homa kali", "fiebre alta"]
+  level: urgent
+  source: "https://www.who.int/teams/integrated-health-services/clinical-services-and-systems"
+  reviewer: "KINSHIP local clinical review queue"
+- code: GENERAL_CONFUSION
+  synonyms: ["new confusion", "confused", "kuchanganyikiwa", "confusión nueva"]
+  level: urgent
+  source: "https://www.who.int/teams/integrated-health-services/clinical-services-and-systems"
+  reviewer: "KINSHIP local clinical review queue"

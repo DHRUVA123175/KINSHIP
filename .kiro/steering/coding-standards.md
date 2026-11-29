@@ -39,7 +39,7 @@ results = [asyncio.run(run_branch(step)) for step in ready]  # blocks, nests loo
 - Every public function, method, and attribute is annotated. `pyright` strict must pass with zero
   errors. `# type: ignore` requires a specific rule code and a reason comment.
 - Data crossing module boundaries is a Pydantic v2 model, frozen and `extra="forbid"`. No bare dicts.
-- `Protocol` for seams (see `.kiro/specs/skeleton-contract.md`), `NewType` for ids, `StrEnum` for
+- `Protocol` for seams (see `.kiro/specs/skeleton-contract/requirements.md`), `NewType` for ids, `StrEnum` for
   closed sets, `Literal` for tiny closed sets in signatures.
 - Use `collections.abc` types in signatures (`Sequence`, `Mapping`, `AsyncIterator`).
 

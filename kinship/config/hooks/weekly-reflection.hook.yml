@@ -1,0 +1,44 @@
+format_version: 1
+schema_version: 1
+name: weekly-reflection
+description: 'App A weekly drift reflection. Every Sunday at 18:00 in the subject''s
+  own timezone, wake the Reflector for each active care recipient and produce the
+  weekly brief for the caregiver.
+
+  '
+enabled: true
+trigger:
+  type: cron
+  cron: 0 18 * * 0
+  timezone: subject
+  jitter_seconds: 300
+  misfire_grace_seconds: 21600
+  coalesce: true
+target:
+  app: a_family_caregiver
+  node: inbound_event_router
+  route_hint: reflect
+selector:
+  subject_status: active
+  min_events_since_last_reflection: 3
+payload:
+  event_type: scheduled_wake
+  wake_kind: weekly_reflection
+  subject_id: '{subject_id}'
+  window:
+    since: '{derived.last_reflection_at}'
+    until: '{fired_at}'
+  deliver_to:
+    channels:
+    - web
+    - whatsapp
+    whatsapp_mode: summary_with_link
+guards:
+- reason: an open EMERGENCY flag takes precedence over a routine brief
+  when: derived.open_flags.any(level == 'emergency')
+- reason: caregiver paused notifications
+  when: subject.preferences.notifications_paused
+idempotency_key: weekly-reflection:{subject_id}:{fired_at.iso_week}
+observability:
+  log_event: hook_fired
+  span_name: hook.weekly_reflection

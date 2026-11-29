@@ -1,0 +1,65 @@
+name: E2E (staging, nightly)
+
+# Nightly Playwright runs against the deployed staging stack: both the Python suite (tests/e2e)
+# and the frontend suite (frontend/e2e). No mocks: requests go to the real staging frontend,
+# API, and database. A failure here does not block merges.
+#
+# `staging` environment configuration:
+#   variables: E2E_WEB_URL (staging frontend URL), E2E_GITHUB_ID (synthetic id that staging lists
+#              in KINSHIP_ADMIN_GITHUB_IDS)
+#   secrets:   E2E_AUTH_SECRET (the staging frontend's AUTH_SECRET; see frontend/e2e/support)
+
+on:
+  schedule:
+    - cron: "30 3 * * *" # 03:30 UTC daily
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-staging
+  cancel-in-progress: false
+
+jobs:
+  e2e:
+    name: Playwright against staging
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 30
+    env:
+      UV_FROZEN: "1"
+      E2E_WEB_URL: ${{ vars.E2E_WEB_URL }}
+      E2E_GITHUB_ID: ${{ vars.E2E_GITHUB_ID }}
+      E2E_AUTH_SECRET: ${{ secrets.E2E_AUTH_SECRET }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+        with:
+          enable-cache: true
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm --prefix frontend ci
+      - run: uv sync --group dev --group e2e
+      - run: uv run playwright install --with-deps chromium
+      - name: Staging is up
+        run: curl --fail --silent --show-error --retry 10 --retry-delay 6 --retry-all-errors -o /dev/null "$E2E_WEB_URL/login"
+      - name: Python E2E (tests/e2e)
+        run: uv run pytest tests/e2e -m e2e --tracing=retain-on-failure --output=test-results/python
+      - name: Frontend E2E (frontend/e2e)
+        working-directory: frontend
+        run: |
+          npx playwright install --with-deps chromium
+          npm run e2e
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-traces
+          path: |
+            test-results/
+            frontend/test-results/
+            frontend/playwright-report/
+          retention-days: 7

@@ -1,0 +1,133 @@
+- drug_a: warfarin
+  drug_b: ibuprofen
+  severity: danger
+  mechanism: "NSAIDs can increase bleeding risk with anticoagulation."
+  source: "https://www.fda.gov/drugs/postmarket-drug-safety-information-patients-and-providers/ibuprofen-drug-label"
+  reviewer: "KINSHIP medication-safety review queue"
+  last_reviewed: "2026-01-15"
+- drug_a: warfarin
+  drug_b: aspirin
+  severity: danger
+  mechanism: "Antiplatelet and anticoagulant effects can combine to increase bleeding risk."
+  source: "https://www.fda.gov/drugs/postmarket-drug-safety-information-patients-and-providers/aspirin-drug-label"
+  reviewer: "KINSHIP medication-safety review queue"
+  last_reviewed: "2026-01-15"
+- drug_a: lisinopril
+  drug_b: spironolactone
+  severity: warning
+  mechanism: "Both can increase potassium and require clinician monitoring."
+  source: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=9d27d4b6-8a6f-4b7d-9c6d-7f5c3e1d9c11"
+  reviewer: "KINSHIP medication-safety review queue"
+  last_reviewed: "2026-01-15"
+- drug_a: sertraline
+  drug_b: phenelzine
+  severity: danger
+  mechanism: "Concurrent serotonergic and monoamine-oxidase inhibition can cause a serious interaction."
+  source: "https://www.fda.gov/drugs/postmarket-drug-safety-information-patients-and-providers/sertraline-label"
+  reviewer: "KINSHIP medication-safety review queue"
+  last_reviewed: "2026-01-15"
+- drug_a: simvastatin
+  drug_b: clarithromycin
+  severity: danger
+  mechanism: "CYP3A4 inhibition can increase statin exposure and muscle toxicity risk."
+  source: "https://www.fda.gov/drugs/postmarket-drug-safety-information-patients-and-providers/simvastatin-label"
+  reviewer: "KINSHIP medication-safety review queue"
+  last_reviewed: "2026-01-15"
+- drug_a: metformin
+  drug_b: iodinated contrast
+  severity: warning
+  mechanism: "Contrast procedures can require a clinician review of metformin use and kidney function."
+  source: "https://www.fda.gov/drugs/drug-safety-and-availability/fda-revises-warnings-regarding-use-diabetes-medicine-metformin"
+  reviewer: "KINSHIP medication-safety review queue"
+  last_reviewed: "2026-01-15"
+- drug_a: digoxin
+  drug_b: amiodarone
+  severity: warning
+  mechanism: "Amiodarone can increase digoxin exposure."
+  source: "https://www.accessdata.fda.gov/drugsatfda_docs/label/2023/018972s056lbl.pdf"
+  reviewer: "KINSHIP medication-safety review queue"
+  last_reviewed: "2026-01-15"
+- drug_a: apixaban
+  drug_b: ketoconazole
+  severity: danger
+  mechanism: "Strong CYP3A4 and P-gp inhibition can increase apixaban exposure."
+  source: "https://www.accessdata.fda.gov/drugsatfda_docs/label/2021/202155s030lbl.pdf"
+  reviewer: "KINSHIP medication-safety review queue"
+  last_reviewed: "2026-01-15"
+- drug_a: clopidogrel
+  drug_b: omeprazole
+  severity: warning
+  mechanism: "CYP2C19 inhibition can reduce activation of clopidogrel."
+  source: "https://www.fda.gov/drugs/postmarket-drug-safety-information-patients-and-providers/clopidogrel-label"
+  reviewer: "KINSHIP medication-safety review queue"
+  last_reviewed: "2026-01-15"
+- drug_a: lithium
+  drug_b: hydrochlorothiazide
+  severity: danger
+  mechanism: "Thiazide-related sodium changes can increase lithium exposure."
+  source: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2e9f0c43-6fd8-4e1d-bf9c-2e4f1d4e1f1a"
+  reviewer: "KINSHIP medication-safety review queue"
+  last_reviewed: "2026-01-15"
+- drug_a: opioid
+  drug_b: benzodiazepine
+  severity: danger
+  mechanism: "Combined central nervous system depression can impair breathing and alertness."
+  source: "https://www.fda.gov/drugs/drug-safety-and-availability/fda-requiring-boxed-warning-updated-improve-safe-use-benzodiazepine-drug-class"
+  reviewer: "KINSHIP medication-safety review queue"
+  last_reviewed: "2026-01-15"
+- drug_a: methotrexate
+  drug_b: trimethoprim
+  severity: danger
+  mechanism: "Both can impair folate pathways and increase toxicity risk."
+  source: "https://www.accessdata.fda.gov/drugsatfda_docs/label/2020/011719s128lbl.pdf"
+  reviewer: "KINSHIP medication-safety review queue"
+  last_reviewed: "2026-01-15"
+- drug_a: carbamazepine
+  drug_b: erythromycin
+  severity: warning
+  mechanism: "Macrolide inhibition can increase carbamazepine exposure."
+  source: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2e3f8b36-6f4f-46a4-86c7-4c0b4e0e2f8e"
+  reviewer: "KINSHIP medication-safety review queue"
+  last_reviewed: "2026-01-15"
+- drug_a: levothyroxine
+  drug_b: calcium
+  severity: warning
+  mechanism: "Calcium can reduce levothyroxine absorption when taken together."
+  source: "https://medlineplus.gov/druginfo/meds/a682461.html"
+  reviewer: "KINSHIP medication-safety review queue"
+  last_reviewed: "2026-01-15"
+- drug_a: levothyroxine
+  drug_b: iron
+  severity: warning
+  mechanism: "Iron can reduce levothyroxine absorption when taken together."
+  source: "https://medlineplus.gov/druginfo/meds/a682461.html"
+  reviewer: "KINSHIP medication-safety review queue"
+  last_reviewed: "2026-01-15"
+- drug_a: ssri
+  drug_b: nsaid
+  severity: warning
+  mechanism: "Both classes can increase gastrointestinal bleeding risk."
+  source: "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3442751/"
+  reviewer: "KINSHIP medication-safety review queue"
+  last_reviewed: "2026-01-15"
+- drug_a: potassium_sparing_diuretic
+  drug_b: potassium_supplement
+  severity: danger
+  mechanism: "Both can raise serum potassium."
+  source: "https://medlineplus.gov/druginfo/meds/a601229.html"
+  reviewer: "KINSHIP medication-safety review queue"
+  last_reviewed: "2026-01-15"
+- drug_a: allopurinol
+  drug_b: azathioprine
+  severity: danger
+  mechanism: "Allopurinol can increase azathioprine exposure and marrow toxicity."
+  source: "https://www.accessdata.fda.gov/drugsatfda_docs/label/2011/016324s034lbl.pdf"
+  reviewer: "KINSHIP medication-safety review queue"
+  last_reviewed: "2026-01-15"
+- drug_a: fluoxetine
+  drug_b: tamoxifen
+  severity: warning
+  mechanism: "CYP2D6 inhibition can reduce formation of active tamoxifen metabolite."
+  source: "https://www.fda.gov/drugs/postmarket-drug-safety-information-patients-and-providers/tamoxifen-label"
+  reviewer: "KINSHIP medication-safety review queue"
+  last_reviewed: "2026-01-15"

@@ -1,4 +1,6 @@
-"""Tool registry exposed as an MCP server, plus the individual tool clients.
+"""MCP-shaped real and mock tool implementations."""
 
-Manifest: .kiro/mcp/kinship-tools.mcp.json.
-"""
+from kinship.skeleton.tools.factory import make_real_registry
+from kinship.skeleton.tools.registry import ToolRegistry
+
+__all__ = ["ToolRegistry", "make_real_registry"]

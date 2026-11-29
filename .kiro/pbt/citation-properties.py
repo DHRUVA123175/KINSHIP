@@ -1,145 +1,224 @@
-"""Property suite: citation invariants for every user-facing output.
+"""Property suite: citation invariants, bound to the production citation builder.
 
-Spec: .kiro/steering/citation-policy.md, .kiro/specs/verifier-policies.md (base checks),
-.kiro/specs/outer-graph.md (aggregator).
+Spec: .kiro/steering/citation-policy.md, .kiro/specs/outer-graph/requirements.md (section 5).
 
 Properties:
-    C1  Every rendered claim carries at least one citation that resolves.
-    C2  No rendered claim cites another subject's data.
-    C3  Unresolvable claims are dropped, never rendered uncited.
-    C4  No channel renderer removes a citation: every citation of a rendered claim appears in the
-        output for web, whatsapp, sms, and ussd.
-    C5  The aggregator never invents claims: rendered claims are a subset of the inputs.
+    C1  Every rendered user-facing claim has at least one citation, and every citation it carries
+        resolves: an event in this subject's event log, a tool call recorded for this subject, or a
+        knowledge-base document at that exact version (and quote, when one is given).
+    C2  No rendered claim cites another subject's event or tool call.
+    C3  Claims with any unresolvable citation are dropped, never rendered and never fatal to the
+        turn; claims whose citations all resolve are always kept.
+    C4  The rendered text carries the reference code of every citation of every kept claim.
+    C5  The builder never invents claims: rendered claims are a subset of its input.
+
+The world holds two synthetic subjects with their own event logs and tool-call records, the
+reviewed App A benefits document, and adversarial references: unknown ids, wrong document
+versions and anchors, non-matching quotes, another app's namespace, and paths that try to leave
+the knowledge base. Findings: .kiro/pbt/FINDINGS.md.
 """
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-from typing import Literal
+from collections.abc import Sequence
+from dataclasses import dataclass, field
+from typing import cast
+from uuid import UUID
 
-import pytest
-from hypothesis import given
+from hypothesis import given, settings
 from hypothesis import strategies as st
+from langchain_core.language_models.fake_chat_models import FakeListChatModel
 
-Channel = Literal["web", "whatsapp", "sms", "ussd"]
-CHANNELS: tuple[Channel, ...] = ("web", "whatsapp", "sms", "ussd")
+from kinship.apps.worker_support import make_mock_tool_registry
+from kinship.skeleton.contracts import (
+    Citation,
+    CitationSource,
+    Claim,
+    ClaimKind,
+    MemoryBackend,
+    StoredEvent,
+)
+from kinship.skeleton.knowledge.loader import KBLoader
+from kinship.skeleton.nodes.citation_builder import citation_builder, citation_code
+from kinship.skeleton.nodes.common import GraphConfig, KinshipState
+from kinship.skeleton.testing import FixedClock, InMemoryToolRegistry, QueueChannel
+from kinship.skeleton.testing.pbt import T0, run, stored_event
+from kinship.skeleton.types import (
+    EventId,
+    SubjectId,
+    ToolCallId,
+    new_event_id,
+    new_run_id,
+    new_subject_id,
+)
+
+APP = "a_family_caregiver"
+KB = KBLoader()
+DOC = "kb://a_family_caregiver/benefits/phase3@1"
+GOOD_DOCS = (f"{DOC}#part-a", f"{DOC}#part-b", f"{DOC}#medicaid", DOC)
+BAD_DOCS = (
+    "kb://a_family_caregiver/benefits/phase3@999#part-a",  # wrong version
+    f"{DOC}#no-such-anchor",
+    "kb://a_family_caregiver/nope@1",
+    "kb://b_post_discharge/benefits/phase3@1#part-a",  # another app's namespace
+    "kb://a_family_caregiver/../../../../README@1",  # path traversal out of the KB
+    "kb://a_family_caregiver/documents/../../../../../README@1",
+)
+
+
+@dataclass
+class FakeMemory:
+    """Only what the citation builder reads: events by id."""
+
+    events: dict[EventId, StoredEvent] = field(default_factory=dict[EventId, StoredEvent])
+
+    async def get_event(self, event_id: EventId) -> StoredEvent | None:
+        return self.events.get(event_id)
 
 
 @dataclass(frozen=True, slots=True)
-class Cite:
-    ref: str
-    subject_id: str
+class World:
+    me: SubjectId
+    memory: FakeMemory
+    tools: InMemoryToolRegistry
+    claims: tuple[Claim, ...]
+    resolvable: frozenset[str]  # claim ids whose citations all resolve for ``me``
 
 
-@dataclass(frozen=True, slots=True)
-class ClaimModel:
-    claim_id: str
-    subject_id: str
-    text: str
-    citations: tuple[Cite, ...]
+def _cite(source: CitationSource, ref: str, quote: str | None = None) -> Citation:
+    return Citation(source=source, ref=ref, retrieved_at=T0, quote=quote)
 
 
-def reference_aggregate(
-    claims: tuple[ClaimModel, ...], known_refs: frozenset[str]
-) -> tuple[ClaimModel, ...]:
-    """Keep a claim only if it has citations, all resolve, and none cross subjects."""
-    return tuple(
-        c
-        for c in claims
-        if c.citations
-        and all(x.ref in known_refs and x.subject_id == c.subject_id for x in c.citations)
-    )
-
-
-def reference_code(ref: str) -> str:
-    """Short reference code used by SMS and USSD renderers (resolved in the web audit view)."""
-    return "K" + format(sum(ref.encode()) % 0xFFF, "03X")
-
-
-def reference_render(claims: tuple[ClaimModel, ...], channel: Channel) -> str:
-    lines: list[str] = []
-    for c in claims:
-        if channel in ("sms", "ussd"):
-            marks = "".join(f"[{reference_code(x.ref)}]" for x in c.citations)
-        else:
-            marks = "".join(f"[{x.ref}]" for x in c.citations)
-        lines.append(f"{c.text} {marks}")
-    return "\n".join(lines)
-
-
-subject_ids = st.sampled_from(["subj-a", "subj-b", "subj-c"])
-refs = st.from_regex(r"\A(evt|tc|kb)-[0-9a-f]{6}\Z")
-texts = st.text(alphabet=st.characters(categories=["L", "N", "Zs"]), min_size=1, max_size=60)
+async def _tool_calls(tools: InMemoryToolRegistry, subject: SubjectId, n: int) -> list[str]:
+    run_id = new_run_id()
+    refs: list[str] = []
+    for i in range(n):
+        record = await tools.call(
+            "vec_recall",
+            {"query": f"pbt {i}"},
+            run_id=run_id,
+            subject_id=subject,
+            idempotency_key=f"pbt:{subject}:{i}",
+        )
+        refs.append(str(record.tool_call_id))
+    return refs
 
 
 @st.composite
-def claim_sets(draw: st.DrawFn) -> tuple[tuple[ClaimModel, ...], frozenset[str]]:
-    n = draw(st.integers(min_value=0, max_value=8))
-    claims: list[ClaimModel] = []
-    for i in range(n):
-        subject = draw(subject_ids)
-        cites = draw(
-            st.lists(
-                st.builds(Cite, ref=refs, subject_id=st.just(subject) | subject_ids), max_size=4
-            )
+def worlds(draw: st.DrawFn) -> World:
+    me, other = new_subject_id(), new_subject_id()
+    memory = FakeMemory()
+    mine: list[str] = []
+    theirs: list[str] = []
+    owners = [me] * draw(st.integers(1, 4)) + [other] * draw(st.integers(1, 3))
+    for seq, owner in enumerate(owners):
+        event = stored_event(owner, seq=seq + 2, payload={"text": f"synthetic note {seq}"})
+        memory.events[event.event_id] = event
+        (mine if owner == me else theirs).append(str(event.event_id))
+    tools = make_mock_tool_registry()
+    my_calls = run(_tool_calls(tools, me, draw(st.integers(0, 2))))
+    their_calls = run(_tool_calls(tools, other, draw(st.integers(1, 2))))
+
+    good = (
+        [_cite(CitationSource.EVENT, ref) for ref in mine]
+        + [_cite(CitationSource.EVENT, mine[0], quote="synthetic note")]
+        + [_cite(CitationSource.TOOL_CALL, ref) for ref in my_calls]
+        + [_cite(CitationSource.DOCUMENT, ref) for ref in GOOD_DOCS]
+    )
+    bad = (
+        [_cite(CitationSource.EVENT, ref) for ref in theirs]
+        + [_cite(CitationSource.EVENT, str(new_event_id()))]
+        + [_cite(CitationSource.EVENT, mine[0], quote="text that is not in the event")]
+        + [_cite(CitationSource.TOOL_CALL, ref) for ref in their_calls]
+        + [_cite(CitationSource.TOOL_CALL, str(UUID(int=7)))]
+        + [_cite(CitationSource.DOCUMENT, ref) for ref in BAD_DOCS]
+        + [_cite(CitationSource.DOCUMENT, GOOD_DOCS[0], quote="words not in the document")]
+    )
+    claims: list[Claim] = []
+    resolvable: set[str] = set()
+    for i in range(draw(st.integers(1, 6))):
+        n_good = draw(st.integers(0, 3))
+        n_bad = draw(st.integers(0 if n_good else 1, 2))
+        citations = [draw(st.sampled_from(good)) for _ in range(n_good)] + [
+            draw(st.sampled_from(bad)) for _ in range(n_bad)
+        ]
+        claim = Claim(
+            kind=ClaimKind.OBSERVATION,
+            text=f"Synthetic claim {i}.",
+            citations=tuple(draw(st.permutations(citations))),
+            confidence=1.0,
         )
-        claims.append(ClaimModel(f"clm-{i}", subject, draw(texts), tuple(cites)))
-    all_refs = sorted({x.ref for c in claims for x in c.citations})
-    known = frozenset(draw(st.sets(st.sampled_from(all_refs))) if all_refs else set[str]())
-    return tuple(claims), known
+        claims.append(claim)
+        if n_bad == 0:
+            resolvable.add(str(claim.claim_id))
+    return World(me, memory, tools, tuple(claims), frozenset(resolvable))
 
 
-ClaimWorld = tuple[tuple[ClaimModel, ...], frozenset[str]]
-
-
-@given(claim_sets())
-def test_c1_every_rendered_claim_has_a_resolvable_citation(world: ClaimWorld) -> None:
-    claims, known = world
-    for c in reference_aggregate(claims, known):
-        assert c.citations
-        assert all(x.ref in known for x in c.citations)
-
-
-@given(claim_sets())
-def test_c2_no_cross_subject_citations(world: ClaimWorld) -> None:
-    claims, known = world
-    for c in reference_aggregate(claims, known):
-        assert all(x.subject_id == c.subject_id for x in c.citations)
-
-
-@given(claim_sets())
-def test_c3_unresolvable_claims_are_dropped(world: ClaimWorld) -> None:
-    claims, known = world
-    kept = {c.claim_id for c in reference_aggregate(claims, known)}
-    for c in claims:
-        if not c.citations or any(x.ref not in known for x in c.citations):
-            assert c.claim_id not in kept
-
-
-@given(claim_sets(), st.sampled_from(CHANNELS))
-def test_c4_renderers_never_remove_citations(world: ClaimWorld, channel: Channel) -> None:
-    claims, known = world
-    kept = reference_aggregate(claims, known)
-    out = reference_render(kept, channel)
-    for c in kept:
-        for x in c.citations:
-            mark = reference_code(x.ref) if channel in ("sms", "ussd") else x.ref
-            assert f"[{mark}]" in out
-
-
-@given(claim_sets())
-def test_c5_aggregator_never_invents_claims(world: ClaimWorld) -> None:
-    claims, known = world
-    assert set(reference_aggregate(claims, known)) <= set(claims)
-
-
-def test_production_aggregator_matches_reference() -> None:
-    """Binds C1 to C5 to the production aggregator and channel renderers once they exist."""
-    pytest.importorskip(
-        "kinship.skeleton.nodes.aggregator",
-        reason="production aggregator lands in Phase 1; reference model covers Phase 0",
+def build(world: World) -> dict[str, object]:
+    config = GraphConfig(
+        app_id=APP,
+        memory=cast("MemoryBackend", world.memory),
+        workers={},
+        tools=world.tools,
+        channel=QueueChannel("web"),
+        llm=FakeListChatModel(responses=["plan"]),
+        clock=FixedClock(T0),
+        knowledge=KB,
     )
-    pytest.fail(
-        "kinship.skeleton.nodes.aggregator now exists: replace this binding with the production "
-        "aggregator and renderers so C1 to C5 run against them (Phase 8 task)."
-    )
+    state: KinshipState = {
+        "run_id": new_run_id(),
+        "subject_id": world.me,
+        "aggregated_output": world.claims,
+    }
+    return run(citation_builder(state, config))
+
+
+def rendered(update: dict[str, object]) -> Sequence[Claim]:
+    return cast("Sequence[Claim]", update.get("aggregated_output") or ())
+
+
+# ---------------------------------------------------------------------------- properties
+@settings(max_examples=200, deadline=None)
+@given(worlds())
+def test_c1_every_rendered_claim_has_a_resolvable_citation(world: World) -> None:
+    for claim in rendered(build(world)):
+        assert claim.citations
+        assert str(claim.claim_id) in world.resolvable, f"unresolvable claim rendered: {claim}"
+
+
+@settings(max_examples=200, deadline=None)
+@given(worlds())
+def test_c2_no_cross_subject_citations(world: World) -> None:
+    for claim in rendered(build(world)):
+        for citation in claim.citations:
+            if citation.source is CitationSource.EVENT:
+                event = world.memory.events[EventId(UUID(citation.ref))]
+                assert event.subject_id == world.me
+            if citation.source is CitationSource.TOOL_CALL:
+                record = run(world.tools.get_record(ToolCallId(citation.ref_uuid())))
+                assert record is not None
+                assert record.subject_id == world.me
+
+
+@settings(max_examples=200, deadline=None)
+@given(worlds())
+def test_c3_unresolvable_claims_are_dropped_and_resolvable_ones_kept(world: World) -> None:
+    kept = {str(c.claim_id) for c in rendered(build(world))}
+    assert kept == set(world.resolvable)
+
+
+@settings(max_examples=200, deadline=None)
+@given(worlds())
+def test_c4_rendered_text_keeps_every_citation_code(world: World) -> None:
+    update = build(world)
+    text = str(update.get("response_text", ""))
+    for claim in rendered(update):
+        for citation in claim.citations:
+            assert f"[{citation_code(citation.ref)}]" in text
+
+
+@settings(max_examples=200, deadline=None)
+@given(worlds())
+def test_c5_the_builder_never_invents_claims(world: World) -> None:
+    given_ids = {str(c.claim_id) for c in world.claims}
+    assert {str(c.claim_id) for c in rendered(build(world))} <= given_ids

@@ -1,4 +1,4 @@
 """App A: Family Caregiver Copilot.
 
-Spec: .kiro/specs/app-a-family-caregiver.md.
+Spec: .kiro/specs/app-a-family-caregiver/requirements.md.
 """

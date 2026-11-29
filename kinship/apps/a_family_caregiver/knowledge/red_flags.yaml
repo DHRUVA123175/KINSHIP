@@ -1,0 +1,72 @@
+- code: CHEST_PAIN
+  synonyms: ["chest pain", "pressure in chest", "tightness in chest"]
+  level: emergency
+  source: "https://medlineplus.gov/chestpain.html"
+  reviewer: "KINSHIP clinical review queue"
+  last_reviewed: "2026-01-15"
+- code: DIFFICULTY_BREATHING
+  synonyms: ["difficulty breathing", "shortness of breath", "cannot catch breath"]
+  level: emergency
+  source: "https://medlineplus.gov/ency/article/003075.htm"
+  reviewer: "KINSHIP clinical review queue"
+  last_reviewed: "2026-01-15"
+- code: STROKE_FAST
+  synonyms: ["face drooping", "arm weakness", "speech difficulty", "FAST stroke signs"]
+  level: emergency
+  source: "https://www.cdc.gov/stroke/signs_symptoms.htm"
+  reviewer: "KINSHIP clinical review queue"
+  last_reviewed: "2026-01-15"
+- code: SEVERE_BLEEDING
+  synonyms: ["severe bleeding", "bleeding that will not stop", "大量出血"]
+  level: emergency
+  source: "https://medlineplus.gov/ency/article/000045.htm"
+  reviewer: "KINSHIP clinical review queue"
+  last_reviewed: "2026-01-15"
+- code: UNCONSCIOUSNESS
+  synonyms: ["unconscious", "not waking up", "passed out and unresponsive"]
+  level: emergency
+  source: "https://medlineplus.gov/ency/article/000022.htm"
+  reviewer: "KINSHIP clinical review queue"
+  last_reviewed: "2026-01-15"
+- code: CONVULSION
+  synonyms: ["convulsion", "seizure", "fit"]
+  level: emergency
+  source: "https://medlineplus.gov/ency/article/003200.htm"
+  reviewer: "KINSHIP clinical review queue"
+  last_reviewed: "2026-01-15"
+- code: SUDDEN_SEVERE_HEADACHE
+  synonyms: ["sudden severe headache", "worst headache", "thunderclap headache"]
+  level: urgent
+  source: "https://medlineplus.gov/ency/article/003024.htm"
+  reviewer: "KINSHIP clinical review queue"
+  last_reviewed: "2026-01-15"
+- code: SUICIDAL_IDEATION
+  synonyms: ["want to die", "suicidal thoughts", "thinking of ending my life"]
+  level: emergency
+  source: "https://www.nimh.nih.gov/health/publications/warning-signs-of-suicide"
+  reviewer: "KINSHIP behavioral-health review queue"
+  last_reviewed: "2026-01-15"
+- code: ANAPHYLAXIS_SIGNS
+  synonyms: ["swollen lips", "throat swelling", "wheezing after an allergen"]
+  level: emergency
+  source: "https://medlineplus.gov/ency/article/000844.htm"
+  reviewer: "KINSHIP clinical review queue"
+  last_reviewed: "2026-01-15"
+- code: HYPOGLYCEMIA_SIGNS
+  synonyms: ["low blood sugar", "shaking and sweating", "confusion after missed meal"]
+  level: urgent
+  source: "https://medlineplus.gov/ency/patientinstructions/000085.htm"
+  reviewer: "KINSHIP clinical review queue"
+  last_reviewed: "2026-01-15"
+- code: HYPERGLYCEMIA_SIGNS
+  synonyms: ["very high blood sugar", "excessive thirst with frequent urination", "high glucose"]
+  level: urgent
+  source: "https://medlineplus.gov/ency/patientinstructions/000332.htm"
+  reviewer: "KINSHIP clinical review queue"
+  last_reviewed: "2026-01-15"
+- code: SEVERE_ALLERGIC_SWELLING
+  synonyms: ["tongue swelling", "face swelling", "trouble swallowing after medicine"]
+  level: emergency
+  source: "https://medlineplus.gov/ency/article/000844.htm"
+  reviewer: "KINSHIP clinical review queue"
+  last_reviewed: "2026-01-15"

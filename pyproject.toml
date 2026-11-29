@@ -12,7 +12,6 @@ classifiers = [
     "Framework :: FastAPI",
     "Framework :: Pydantic :: 2",
     "Intended Audience :: Healthcare Industry",
-    "License :: OSI Approved :: Apache Software License",
     "Programming Language :: Python :: 3.12",
     "Typing :: Typed",
 ]
@@ -47,8 +46,16 @@ dependencies = [
     "opentelemetry-instrumentation-fastapi==0.66b2",
     "langfuse==5.2.0",
     "sentry-sdk[fastapi]==2.75.0",
+    "prometheus-client==0.26.0",
     # Config files (hook manifests, knowledge-base metadata)
     "pyyaml==6.0.3",
+    "apscheduler==3.11.3",
+    "twilio==9.13.0",
+    "africastalking==2.0.3",
+    "pytesseract==0.3.13",
+    "pillow==13.0.0",
+    "tenacity==9.2.1",
+    "mcp==2.3.0",
 ]
 
 [dependency-groups]
@@ -88,6 +95,9 @@ select = [
 ]
 ignore = [
     "PLR0913", # Protocol and node signatures legitimately take many keyword-only arguments.
+    # Pydantic, SQLAlchemy, and LangGraph evaluate annotations at runtime; moving those imports
+    # under TYPE_CHECKING breaks them, so the type-checking-import rules are disabled.
+    "TC001", "TC002", "TC003",
 ]
 
 [tool.ruff.lint.per-file-ignores]
@@ -105,20 +115,32 @@ docstring-code-format = true
 
 # --------------------------------------------------------------------------- pyright
 [tool.pyright]
-include = ["kinship", "tests", "scripts", "alembic", ".kiro/pbt"]
+include = ["kinship", "tests", "scripts", "alembic", ".kiro/pbt", "deploy"]
 exclude = ["**/__pycache__", "frontend", ".venv"]
 typeCheckingMode = "strict"
 pythonVersion = "3.12"
 venvPath = "."
 venv = ".venv"
 reportMissingModuleSource = "error"
+reportMissingTypeStubs = "none"
 reportUnnecessaryTypeIgnoreComment = "error"
 
 # --------------------------------------------------------------------------- pytest
 [tool.pytest.ini_options]
 minversion = "9.0"
-testpaths = ["tests"]
-addopts = ["--strict-markers", "--strict-config", "-ra", "--import-mode=importlib"]
+testpaths = ["tests", ".kiro/pbt"]
+# The Kiro showcase suites in .kiro/pbt use hyphenated names; collect them with pytest.
+python_files = ["test_*.py", "*-properties.py", "*-invariants.py"]
+pythonpath = ["."]
+addopts = [
+    "--strict-markers",
+    "--strict-config",
+    "-ra",
+    "--import-mode=importlib",
+    # Playwright E2E needs a deployed stack; `make test-e2e` selects it with `-m e2e`.
+    "-m",
+    "not e2e",
+]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 markers = [

@@ -3,57 +3,37 @@
 Online migrations run through an ``AsyncEngine`` (``aiosqlite`` in dev, async ``psycopg`` in
 prod) using ``connection.run_sync``. Offline mode renders SQL without connecting.
 
-``DATABASE_URL`` comes from the environment, falling back to ``.env`` and then to the dev SQLite
-file. ``TARGET_METADATA`` is ``None`` until the Phase 1 ORM models exist; Phase 1 replaces it with
-``kinship.skeleton.memory.models.Base.metadata`` so ``alembic revision --autogenerate`` works.
-Schema reference: .kiro/specs/memory-tiers.md.
+The URL comes from ``config.attributes["database_url"]`` when a caller (tests, tooling) sets it,
+otherwise from ``kinship.config.Settings`` (``DATABASE_URL`` env var, then ``.env``), which also
+rejects sync drivers. Schema reference: .kiro/specs/memory-tiers/requirements.md.
 """
 
 from __future__ import annotations
 
 import asyncio
-import os
 from pathlib import Path
 from typing import TYPE_CHECKING
 
 from alembic import context
 from sqlalchemy import pool
+from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
+from kinship.config import Settings
+from kinship.skeleton.memory.models import Base
+
 if TYPE_CHECKING:
-    from sqlalchemy import MetaData
     from sqlalchemy.engine import Connection
 
-DEFAULT_DATABASE_URL = "sqlite+aiosqlite:///./var/kinship.sqlite"
-ASYNC_DRIVERS = ("sqlite+aiosqlite", "postgresql+psycopg", "postgresql+asyncpg")
-
-TARGET_METADATA: MetaData | None = None
-
-
-def _read_dotenv_value(key: str, dotenv: Path) -> str | None:
-    """Return ``key`` from a simple KEY=VALUE .env file, or None. No interpolation."""
-    if not dotenv.is_file():
-        return None
-    for raw in dotenv.read_text(encoding="utf-8").splitlines():
-        line = raw.strip()
-        if not line or line.startswith("#") or "=" not in line:
-            continue
-        name, _, value = line.partition("=")
-        if name.strip() == key:
-            return value.strip().strip("'\"")
-    return None
+TARGET_METADATA = Base.metadata
 
 
 def database_url() -> str:
-    """Resolve the async database URL and reject sync drivers."""
-    url = (
-        os.environ.get("DATABASE_URL")
-        or _read_dotenv_value("DATABASE_URL", Path(".env"))
-        or DEFAULT_DATABASE_URL
-    )
-    if not url.startswith(ASYNC_DRIVERS):
-        msg = f"DATABASE_URL must use an async driver ({', '.join(ASYNC_DRIVERS)})"
-        raise RuntimeError(msg)
+    override = context.config.attributes.get("database_url")
+    url = override if isinstance(override, str) else Settings().database_url
+    parsed = make_url(url)
+    if parsed.get_backend_name() == "sqlite" and parsed.database:
+        Path(parsed.database).resolve().parent.mkdir(parents=True, exist_ok=True)
     return url
 
 
@@ -90,6 +70,7 @@ async def run_migrations_online() -> None:
     try:
         async with engine.connect() as connection:
             await connection.run_sync(_run_sync_migrations)
+            await connection.commit()
     finally:
         await engine.dispose()
 

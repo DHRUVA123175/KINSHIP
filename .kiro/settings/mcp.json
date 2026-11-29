@@ -1,0 +1,33 @@
+{
+  "mcpServers": {
+    "kinship-tools": {
+      "command": "uv",
+      "args": [
+        "run",
+        "python",
+        "-m",
+        "kinship.skeleton.tools.mcp_server",
+        "--transport",
+        "stdio"
+      ],
+      "env": {
+        "KINSHIP_ENV": "dev",
+        "DATABASE_URL": "${DATABASE_URL}",
+        "TWILIO_ACCOUNT_SID": "${TWILIO_ACCOUNT_SID}",
+        "TWILIO_AUTH_TOKEN": "${TWILIO_AUTH_TOKEN}",
+        "TWILIO_PHONE_NUMBER": "${TWILIO_PHONE_NUMBER}",
+        "AFRICAS_TALKING_USERNAME": "${AFRICAS_TALKING_USERNAME}",
+        "AFRICAS_TALKING_API_KEY": "${AFRICAS_TALKING_API_KEY}"
+      },
+      "disabled": true,
+      "autoApprove": [
+        "rxnorm_lookup",
+        "medlineplus_search",
+        "who_clinical_guidelines",
+        "medicare_eligibility",
+        "vec_recall"
+      ],
+      "disabledTools": []
+    }
+  }
+}

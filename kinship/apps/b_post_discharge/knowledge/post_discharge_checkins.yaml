@@ -1,0 +1,16 @@
+- day: 3
+  rationale: "Early contact checks whether the person reached home and understood the discharge plan."
+  source: "https://www.who.int/teams/integrated-health-services/clinical-services-and-systems"
+  reviewer: "KINSHIP continuity-of-care review queue"
+- day: 7
+  rationale: "A first-week follow-up checks symptoms, medicines, and unresolved questions."
+  source: "https://www.who.int/teams/integrated-health-services/clinical-services-and-systems"
+  reviewer: "KINSHIP continuity-of-care review queue"
+- day: 14
+  rationale: "A second follow-up checks adherence and emerging concerns."
+  source: "https://www.who.int/teams/integrated-health-services/clinical-services-and-systems"
+  reviewer: "KINSHIP continuity-of-care review queue"
+- day: 30
+  rationale: "A month review supports transition to ongoing care and closes open follow-up items."
+  source: "https://www.who.int/teams/integrated-health-services/clinical-services-and-systems"
+  reviewer: "KINSHIP continuity-of-care review queue"

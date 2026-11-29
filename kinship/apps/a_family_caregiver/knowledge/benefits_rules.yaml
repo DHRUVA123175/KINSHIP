@@ -1,0 +1,36 @@
+- program: Medicare Part A
+  eligibility_criteria: "Generally available to people who meet Medicare entitlement and hospital-insurance eligibility requirements."
+  statute_citation: "42 U.S.C. §1395c"
+  cms_manual_citation: "CMS Medicare General Information, Eligibility, and Entitlement Manual, Pub. 100-01, chapter 2"
+  effective_date: "2026-01-01"
+  reviewer: "KINSHIP benefits-law review queue"
+- program: Medicare Part B
+  eligibility_criteria: "Part B covers eligible individuals enrolled in Medicare medical insurance and subject to its enrollment rules."
+  statute_citation: "42 U.S.C. §1395j"
+  cms_manual_citation: "CMS Medicare General Information, Eligibility, and Entitlement Manual, Pub. 100-01, chapter 2"
+  effective_date: "2026-01-01"
+  reviewer: "KINSHIP benefits-law review queue"
+- program: Medicare Part D
+  eligibility_criteria: "Part D prescription-drug coverage is available to Medicare beneficiaries who enroll in a qualifying plan."
+  statute_citation: "42 U.S.C. §1395w-101"
+  cms_manual_citation: "CMS Prescription Drug Benefit Manual, Pub. 100-18, chapter 2"
+  effective_date: "2026-01-01"
+  reviewer: "KINSHIP benefits-law review queue"
+- program: Medicare Advantage
+  eligibility_criteria: "A beneficiary generally must have Part A and Part B and live in the plan service area."
+  statute_citation: "42 U.S.C. §1395w-28"
+  cms_manual_citation: "CMS Medicare Managed Care Manual, Pub. 100-16, chapter 2"
+  effective_date: "2026-01-01"
+  reviewer: "KINSHIP benefits-law review queue"
+- program: Medicaid
+  eligibility_criteria: "Eligibility depends on federal requirements and state-administered categories and income rules."
+  statute_citation: "42 U.S.C. §1396a"
+  cms_manual_citation: "CMS Medicaid Program Integrity Manual, current edition"
+  effective_date: "2026-01-01"
+  reviewer: "KINSHIP benefits-law review queue"
+- program: VA Health Care
+  eligibility_criteria: "Eligibility is determined under veteran service, discharge, enrollment, and priority-group rules."
+  statute_citation: "38 U.S.C. §1710"
+  cms_manual_citation: "VA Health Care Eligibility and Enrollment guidance"
+  effective_date: "2026-01-01"
+  reviewer: "KINSHIP benefits-law review queue"

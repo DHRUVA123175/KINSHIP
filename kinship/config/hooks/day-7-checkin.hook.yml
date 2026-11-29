@@ -1,0 +1,43 @@
+format_version: 1
+schema_version: 1
+name: day-7-checkin
+description: 'App B day-7 post-discharge check-in. Seven days after the discharge
+  is recorded, send the patient an SMS check-in, run a drift reflection over the first
+  week, and refresh the CHW briefing.
+
+  '
+enabled: true
+trigger:
+  type: relative
+  anchor_event: discharge_recorded
+  offset: P7D
+  at_local_time: '10:00'
+  misfire_grace_seconds: 86400
+target:
+  app: b_post_discharge
+  node: inbound_event_router
+  route_hint: reflect
+selector:
+  subject_status: active
+  discharge_status: in_followup
+payload:
+  event_type: scheduled_wake
+  wake_kind: post_discharge_checkin
+  checkin_day: 7
+  subject_id: '{subject_id}'
+  discharge_event_id: '{anchor.event_id}'
+  checkin:
+    channel: sms
+    template: checkin.day7
+    expects_reply: true
+    reply_window_hours: 24
+  refresh_chw_briefing: true
+guards:
+- reason: patient readmitted or deceased; follow-up handled by the facility
+  when: derived.care_plan.status in ['readmitted', 'closed']
+- reason: an equivalent check-in already went out (manual CHW contact counts)
+  when: events.any(kind == 'checkin_sent' and payload.checkin_day == 7)
+idempotency_key: day-7-checkin:{subject_id}:{anchor.event_id}
+observability:
+  log_event: hook_fired
+  span_name: hook.day_7_checkin

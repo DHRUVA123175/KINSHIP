@@ -1,4 +1,9 @@
-"""Channel adapters implementing the ``Channel`` protocol (web, WhatsApp, SMS, USSD).
+"""Channel adapters for web, WhatsApp, SMS, and USSD."""
 
-Contract: .kiro/specs/skeleton-contract.md, section Channel.
-"""
+from kinship.skeleton.channels.base import BaseChannel
+from kinship.skeleton.channels.sms import SMSChannel
+from kinship.skeleton.channels.ussd import USSDChannel
+from kinship.skeleton.channels.web import WebChannel
+from kinship.skeleton.channels.whatsapp import WhatsAppChannel
+
+__all__ = ["BaseChannel", "SMSChannel", "USSDChannel", "WebChannel", "WhatsAppChannel"]

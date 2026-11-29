@@ -1,0 +1,20 @@
+- code: CARDIAC_CHEST_PAIN
+  synonyms: ["chest pain", "pressure in chest", "maumivu ya kifua", "dolor de pecho"]
+  level: emergency
+  source: "https://www.ahajournals.org/doi/10.1161/CIR.0000000000001063"
+  reviewer: "KINSHIP cardiology review queue"
+- code: CARDIAC_SYNCOPE
+  synonyms: ["fainted", "passed out", "kuzimia", "desmayo"]
+  level: urgent
+  source: "https://www.ahajournals.org/doi/10.1161/CIR.0000000000001063"
+  reviewer: "KINSHIP cardiology review queue"
+- code: CARDIAC_PALPITATIONS
+  synonyms: ["racing heart", "palpitations", "moyo kwenda mbio", "palpitaciones"]
+  level: urgent
+  source: "https://www.ahajournals.org/doi/10.1161/CIR.0000000000001063"
+  reviewer: "KINSHIP cardiology review queue"
+- code: CARDIAC_EDEMA
+  synonyms: ["new leg swelling", "ankle swelling", "uvimbe wa miguu", "hinchazón de piernas"]
+  level: urgent
+  source: "https://www.ahajournals.org/doi/10.1161/CIR.0000000000001063"
+  reviewer: "KINSHIP cardiology review queue"

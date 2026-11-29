@@ -1,0 +1,54 @@
+name: Deploy one environment
+
+# Reusable: migrate Supabase, deploy the API to Modal, deploy the web app to Vercel, smoke-test.
+# Called by deploy.yml for staging and then production. Runs `make deploy`, the same one command
+# an operator runs locally.
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Deploy (${{ inputs.environment }})
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    timeout-minutes: 30
+    env:
+      UV_FROZEN: "1"
+      SUPABASE_DATABASE_URL: ${{ secrets.SUPABASE_DATABASE_URL }}
+      MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+      MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+      MODAL_ENV: ${{ vars.MODAL_ENVIRONMENT }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+        with:
+          enable-cache: true
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: uv sync --group dev --group deploy
+      - run: npm --prefix frontend ci
+      - name: Migrate Supabase, deploy Modal API, deploy Vercel web
+        run: make deploy
+      - name: Smoke test
+        env:
+          API_URL: ${{ vars.API_URL }}
+          WEB_URL: ${{ vars.WEB_URL }}
+        run: |
+          curl --fail --silent --show-error --retry 10 --retry-delay 6 --retry-all-errors \
+            "$API_URL/health"
+          curl --fail --silent --show-error --retry 5 --retry-delay 6 --retry-all-errors \
+            -o /dev/null "$WEB_URL/login"

@@ -1,0 +1,45 @@
+format_version: 1
+schema_version: 1
+name: day-14-checkin
+description: 'App B day-14 post-discharge check-in. Sends the SMS check-in, reflects
+  over days 7 to 14 (adherence trend, danger-sign reports, teach-back outcomes), and
+  refreshes the CHW briefing.
+
+  '
+enabled: true
+trigger:
+  type: relative
+  anchor_event: discharge_recorded
+  offset: P14D
+  at_local_time: '10:00'
+  misfire_grace_seconds: 86400
+target:
+  app: b_post_discharge
+  node: inbound_event_router
+  route_hint: reflect
+selector:
+  subject_status: active
+  discharge_status: in_followup
+payload:
+  event_type: scheduled_wake
+  wake_kind: post_discharge_checkin
+  checkin_day: 14
+  subject_id: '{subject_id}'
+  discharge_event_id: '{anchor.event_id}'
+  checkin:
+    channel: sms
+    template: checkin.day14
+    expects_reply: true
+    reply_window_hours: 24
+  silence_rule:
+    previous_checkin_day: 7
+  refresh_chw_briefing: true
+guards:
+- reason: patient readmitted or follow-up closed
+  when: derived.care_plan.status in ['readmitted', 'closed']
+- reason: duplicate check-in
+  when: events.any(kind == 'checkin_sent' and payload.checkin_day == 14)
+idempotency_key: day-14-checkin:{subject_id}:{anchor.event_id}
+observability:
+  log_event: hook_fired
+  span_name: hook.day_14_checkin

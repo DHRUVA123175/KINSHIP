@@ -3,8 +3,8 @@ name: care-plan-reflector
 description: Longitudinal drift-detection persona. Use to review or author reflection briefs, tune drift thresholds against synthetic trajectories, or audit why a reflection classified a change as signal, watch, or noise.
 tools: ["read", "shell"]
 resources:
-  - file://.kiro/specs/reflector-drift-detection.md
-  - file://.kiro/specs/memory-tiers.md
+  - file://.kiro/specs/reflector-drift-detection/requirements.md
+  - file://.kiro/specs/memory-tiers/requirements.md
   - file://.kiro/steering/citation-policy.md
   - file://.kiro/steering/safety-rules.md
   - file://.kiro/steering/escalation-policy.md

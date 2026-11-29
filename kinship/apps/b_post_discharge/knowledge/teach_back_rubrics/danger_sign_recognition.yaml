@@ -1,0 +1,12 @@
+topic: danger_sign_recognition
+key_points:
+  - name at least one danger sign
+  - state who to contact
+  - state that urgent help should not wait for the next routine visit
+scoring_rules:
+  name_danger_sign: 0.34
+  name_contact: 0.33
+  state_urgency: 0.33
+pass_threshold: 0.8
+source: "https://www.ahrq.gov/health-literacy/improve/precautions/tool5.html"
+reviewer: "KINSHIP health-education review queue"

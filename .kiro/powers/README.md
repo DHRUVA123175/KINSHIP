@@ -20,7 +20,7 @@ what it is used for, and the phase that introduced it.
 
 ## Planned: `kinship-tools` power (Phase 3)
 
-The tool registry (`.kiro/mcp/kinship-tools.mcp.json`) will be published as a first-party power,
+The tool registry (`kinship/skeleton/tools/manifest.json`) will be published as a first-party power,
 so that any Kiro session working on KINSHIP can call `rxnorm_lookup`, `vec_recall`, and the other
 read-only tools against a local dev database while writing workers and fixtures. The layout:
 
@@ -42,8 +42,8 @@ through the power; `EXTERNAL_SEND` tools (`twilio_send`) are never exposed to th
 | Specs | `.kiro/specs/` | The six protocols, the outer graph, memory tiers, both apps, reflector, verifiers, and HITL are written before code. Code changes that contradict a spec start with a spec change. |
 | Steering | `.kiro/steering/` | Safety, citation, and escalation rules are `inclusion: always`, so every Kiro output in this repo is shaped by them. Personas load by `fileMatch` on each app's directory; coding standards load on Python files. |
 | Custom agents | `.kiro/agents/` | `skeleton-architect` scaffolds new app variants without touching the skeleton. `care-plan-reflector` and `verifier-critic` are dual-use: Kiro subagents at dev time and the source of the runtime system prompts (hash-checked by unit tests). |
-| Hooks | `.kiro/hooks/*.hook.yml` | Runtime manifests for KINSHIP's scheduler and webhooks (cron, discharge-relative, inbound events, pre-escalation verification). Schema: `specs/outer-graph.md` section 7. These are product hooks loaded by KINSHIP, distinct from Kiro IDE agent hooks, which use `.kiro/hooks/*.json`. |
-| MCP | `.kiro/mcp/kinship-tools.mcp.json` | One manifest serves the runtime registry and the MCP server config. |
+| Hooks | `.kiro/hooks/*.hook.json` + `kinship/config/hooks/*.hook.yml` | Native Kiro hooks validate specs and contracts; product manifests drive cron, discharge-relative, inbound events, and graph lifecycle checks. Schema: `specs/kinship-scheduler/requirements.md`. |
+| MCP | `.kiro/settings/mcp.json` + `kinship/skeleton/tools/manifest.json` | Kiro loads the workspace server definition from settings; the runtime registry validates its tool manifest separately. |
 | Property-based testing | `.kiro/pbt/` | Release-blocking invariants (triage, teach-back, med safety, citations) as Hypothesis suites. |
 
 ## Criteria for adopting a power

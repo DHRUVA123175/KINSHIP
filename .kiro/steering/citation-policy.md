@@ -15,7 +15,7 @@ responses, knowledge-base entries, UI copy that states a fact).
 ## 1. What counts as a source
 
 There are exactly three citation sources, matching `CitationSource` in
-`.kiro/specs/skeleton-contract.md`:
+`.kiro/specs/skeleton-contract/requirements.md`:
 
 1. **Event.** A row in the subject's event log, referenced by `event_id`, optionally with a JSON
    pointer `locator` into the payload. Use for anything the user or the system observed:
@@ -101,7 +101,7 @@ Good, SMS for App B:
 
 - Type level: `Claim` cannot be constructed without a citation.
 - Verifier level: base checks `CLAIM_UNCITED`, `CITATION_UNRESOLVED`, `CITATION_MISMATCH`,
-  `CROSS_SUBJECT_REFERENCE` (see `.kiro/specs/verifier-policies.md`).
+  `CROSS_SUBJECT_REFERENCE` (see `.kiro/specs/verifier-policies/requirements.md`).
 - Aggregator level: unresolved claims are dropped before rendering.
 - Test level: `.kiro/pbt/citation-properties.py` asserts that for any generated result set, every
   rendered claim carries a resolvable citation and that no rendering step removes one.

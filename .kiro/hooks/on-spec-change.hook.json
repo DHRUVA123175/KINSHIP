@@ -1,0 +1,17 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "on-spec-change",
+      "description": "Validate every Kiro spec folder after an agent saves a spec artifact.",
+      "trigger": "PostFileSave",
+      "matcher": "(^|/)\\.kiro/specs/.*\\.md$",
+      "action": {
+        "type": "command",
+        "command": "uv run python scripts/validate_specs.py"
+      },
+      "timeout": 60,
+      "enabled": true
+    }
+  ]
+}
