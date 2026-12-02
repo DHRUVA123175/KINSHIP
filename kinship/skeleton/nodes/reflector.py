@@ -37,6 +37,7 @@ log = get_logger(__name__)
 Classification = Literal["SIGNAL", "WATCH", "NOISE", "RULE_BREACH", "INSUFFICIENT_DATA"]
 Route = Literal["surface", "act", "escalate"]
 CURRENT_WINDOW_DAYS = 7
+BASELINE_WINDOW_DAYS = 35
 MIN_BASELINE_EVENTS = 7
 MIN_CURRENT_EVENTS = 3
 SIGNAL_Z = 2.5
@@ -74,7 +75,11 @@ class ReflectorNode:
         if subject_id is None or subject is None:
             raise ValueError("subject_loader must run before reflector")
         now = config.clock.now()
-        since = subject.derived.last_reflected_at or now - timedelta(days=35)
+        # Spec section 3.1: events since the last reflection plus the baseline window (days 8
+        # to 35). Reading only since the last reflection left weekly runs with no baseline.
+        baseline_start = now - timedelta(days=BASELINE_WINDOW_DAYS)
+        last = subject.derived.last_reflected_at
+        since = baseline_start if last is None else min(last, baseline_start)
 
         async def work() -> dict[str, object]:
             events = await config.memory.get_events(subject_id, since=since, limit=5000)

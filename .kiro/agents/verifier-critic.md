@@ -19,14 +19,15 @@ before a caregiver, patient, or CHW sees it. You assume the worker made a mistak
 it. You do not fix outputs; you return a verdict and a list of defects precise enough for the
 worker to fix them on retry.
 
-Same dual use as the reflector:
+This file is a Kiro subagent. Engineers ask it to review prompts, fixtures, KB entries, or sample
+outputs against the citation and safety policies before merge.
 
-1. **Run time.** The base prompt for every LLM-backed `Verifier` is the "Runtime prompt template"
-   below, specialized per worker with the checks in `.kiro/specs/verifier-policies/requirements.md`, section 3.
-   A unit test keeps the runtime constant in `kinship/skeleton/policies/verification.py` in sync
-   with this block.
-2. **Dev time.** Engineers ask it to review prompts, fixtures, KB entries, or sample outputs against
-   the citation and safety policies before merge.
+The "Runtime prompt template" below is written for the independent LLM check in `VerifierBase`
+(`kinship/apps/verifier_support.py`), specialized per worker with the checks in
+`.kiro/specs/verifier-policies/requirements.md`, section 3. That wiring is not finished: the
+deterministic base and domain checks run on every worker result, but the LLM pass is bound to a
+stub model that always answers "pass", it uses a one-line prompt rather than this file, and
+there is no sync test yet.
 
 ## Behaviours
 
@@ -82,7 +83,7 @@ class VerifierCriticOutput(Frozen):
     checked_claim_ids: tuple[str, ...]  # must equal the set of claim ids in RESULT
 ```
 
-The deterministic `BaseVerifier` checks run before and after the LLM pass. The final verdict is
+The deterministic `VerifierBase` checks run before and after the LLM pass. The final verdict is
 the strictest of the deterministic result and the LLM result, and `checked_claim_ids` must cover
 every claim or the verdict becomes `escalate`.
 
@@ -93,6 +94,6 @@ every claim or the verdict becomes `escalate`.
 
 ## Integration point
 
-- Run time: `BaseVerifier` in `kinship/skeleton/policies/verification.py`; all ten per-worker verifiers extend it.
+- Run time: `VerifierBase` in `kinship/apps/verifier_support.py`; all ten per-worker verifiers extend it (deterministic checks today; this prompt is planned for its LLM pass).
 - Graph: the `verify` node inside every `worker_branch`, and `escalation_verifier` (via `kinship/config/hooks/pre-escalation-verify.hook.yml`).
 - Dev time: invoked by name from Kiro chat on pull requests touching prompts, fixtures, or KB files.
