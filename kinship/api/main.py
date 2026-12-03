@@ -96,6 +96,17 @@ async def build_runtime(settings: ApiSettings, stack: AsyncExitStack) -> ApiRunt
     )
     stack.callback(tracer.flush)
     metrics = KinshipMetrics()
+    # Langfuse and Sentry are optional; without keys, tracing and error reporting are off.
+    disabled = [
+        name
+        for name, value in (
+            ("langfuse", settings.langfuse_public_key and settings.langfuse_secret_key),
+            ("sentry", settings.sentry_dsn),
+        )
+        if not value
+    ]
+    if disabled:
+        log.warning("observability_disabled", backends=disabled, env=settings.kinship_env)
     memory = make_memory_backend(core, clock=clock)
     stack.push_async_callback(memory.close)
     api_db = Database(core.database_url, echo=core.database_echo)

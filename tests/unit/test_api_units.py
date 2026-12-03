@@ -55,6 +55,14 @@ def test_prod_accepts_either_model_provider() -> None:
     assert "ANTHROPIC_API_KEY or OPENAI_API_KEY" in neither.missing_for_prod()
 
 
+def test_prod_does_not_require_langfuse_or_sentry() -> None:
+    """Spec api-backend 1.4: tracing and error reporting are optional; without them they are off."""
+    missing = _settings(
+        kinship_env="test", langfuse_public_key=None, langfuse_secret_key=None, sentry_dsn=None
+    ).missing_for_prod()
+    assert not {"LANGFUSE_PUBLIC_KEY", "LANGFUSE_SECRET_KEY", "SENTRY_DSN"} & set(missing)
+
+
 def test_rate_limit_overrides_fall_back_to_defaults() -> None:
     settings = _settings(api_rate_limits={"turns": RateLimitRule(capacity=1, per_seconds=1.0)})
     assert settings.rate_limit("turns").capacity == 1

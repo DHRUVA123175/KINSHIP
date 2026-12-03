@@ -28,6 +28,9 @@ async def test_seed_demo_story_and_idempotency(
     monkeypatch.setenv("CHECKPOINT_URL", f"sqlite:///{tmp_path / 'checkpoints.sqlite'}")
     monkeypatch.setenv("CHROMA_PATH", str(tmp_path / "chroma"))
     monkeypatch.setenv("KINSHIP_ENV", "test")
+    # Never reach a real model from a developer's .env: placeholders count as unset.
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "replace-me")
+    monkeypatch.setenv("OPENAI_API_KEY", "replace-me")
 
     first = await seed(
         DEFAULT_CAREGIVER_GITHUB_ID,

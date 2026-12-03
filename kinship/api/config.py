@@ -173,9 +173,6 @@ class ApiSettings(BaseSettings):
             "AFRICAS_TALKING_WEBHOOK_SECRET": self.africas_talking_webhook_secret,
             "PUBLIC_WEBHOOK_BASE_URL": self.public_webhook_base_url,
             "CONTACT_HASH_KEY": self.contact_hash_key,
-            "LANGFUSE_PUBLIC_KEY": self.langfuse_public_key,
-            "LANGFUSE_SECRET_KEY": self.langfuse_secret_key,
-            "SENTRY_DSN": self.sentry_dsn,
             "METRICS_TOKEN": self.metrics_token,
             # make_llm uses Claude when its key is set, else GPT-4o; either one is enough.
             "ANTHROPIC_API_KEY or OPENAI_API_KEY": self.anthropic_api_key or self.openai_api_key,
