@@ -177,7 +177,8 @@ class ApiSettings(BaseSettings):
             "LANGFUSE_SECRET_KEY": self.langfuse_secret_key,
             "SENTRY_DSN": self.sentry_dsn,
             "METRICS_TOKEN": self.metrics_token,
-            "ANTHROPIC_API_KEY": self.anthropic_api_key,
+            # make_llm uses Claude when its key is set, else GPT-4o; either one is enough.
+            "ANTHROPIC_API_KEY or OPENAI_API_KEY": self.anthropic_api_key or self.openai_api_key,
         }
         if self.jwt_algorithm == "HS256":
             required["JWT_SECRET"] = self.jwt_secret

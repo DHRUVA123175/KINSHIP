@@ -45,6 +45,16 @@ def test_prod_names_every_missing_setting() -> None:
     assert SYNTHETIC_SECRET not in message
 
 
+def test_prod_accepts_either_model_provider() -> None:
+    """Spec api-backend 1.4: prod needs one model key, Anthropic or OpenAI (runtime.make_llm)."""
+    openai_only = _settings(
+        kinship_env="test", anthropic_api_key=None, openai_api_key=SecretStr("o" * 40)
+    )
+    assert "ANTHROPIC_API_KEY or OPENAI_API_KEY" not in openai_only.missing_for_prod()
+    neither = _settings(kinship_env="test", anthropic_api_key=None, openai_api_key=None)
+    assert "ANTHROPIC_API_KEY or OPENAI_API_KEY" in neither.missing_for_prod()
+
+
 def test_rate_limit_overrides_fall_back_to_defaults() -> None:
     settings = _settings(api_rate_limits={"turns": RateLimitRule(capacity=1, per_seconds=1.0)})
     assert settings.rate_limit("turns").capacity == 1

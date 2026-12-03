@@ -20,7 +20,8 @@ web view and SMS/USSD). Implementation: `kinship/api/`. Tests: `tests/integratio
 3. `JWT_SECRET`, when set, is at least 32 bytes.
 4. In `prod`, startup fails and names (never prints) each missing value: JWT key for the configured
    algorithm, `TWILIO_AUTH_TOKEN`, `AFRICAS_TALKING_WEBHOOK_SECRET`, `PUBLIC_WEBHOOK_BASE_URL`,
-   `CONTACT_HASH_KEY`, Langfuse keys, `ANTHROPIC_API_KEY`; issuer, CORS origins, and webhook base URL
+   `CONTACT_HASH_KEY`, Langfuse keys, `SENTRY_DSN`, `METRICS_TOKEN`, and a model key
+   (`ANTHROPIC_API_KEY` or `OPENAI_API_KEY`); issuer, CORS origins, and webhook base URL
    must be https.
 5. In `dev` and `test`, a missing secret disables its feature, which then fails closed (401, 403, 503).
 
