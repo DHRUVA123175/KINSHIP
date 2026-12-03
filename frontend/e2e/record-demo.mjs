@@ -72,7 +72,6 @@ async function scrollTo(locator) {
 }
 
 const subject = (key) => `/subjects/${ids[key]}`;
-const turn = (key, t) => `${subject(key)}/turns/${ids[t]}`;
 
 // 1. Title
 await card("KINSHIP", ["One care-coordination skeleton. Two products.", "All people and data shown are synthetic."], 4000);
@@ -179,4 +178,4 @@ await card("KINSHIP", ["Built with Kiro: specs, steering, hooks, custom agents, 
 const video = page.video();
 await context.close();
 await browser.close();
-console.log(video ? await video.path() : "no video");
+process.stdout.write(`${video ? await video.path() : "no video"}\n`);

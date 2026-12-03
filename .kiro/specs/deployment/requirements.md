@@ -18,7 +18,7 @@ container, and paused turns resume through the API from the shared Postgres chec
 checkpoint tables, one always-on machine running the in-process scheduler, `/health` checks.
 
 ## 4. Vercel (frontend)
-`deploy/vercel.json`, used as `--local-config` from `frontend/`. Server environment
+`frontend/vercel.json` (Vercel reads it from the project Root Directory, `frontend`). Server environment
 (`AUTH_SECRET`, `GITHUB_OAUTH_*`, `KINSHIP_API_URL`, `JWT_SECRET`, `JWT_ISSUER`, role lists) is
 set in the Vercel project.
 

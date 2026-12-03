@@ -20,7 +20,7 @@ async function shot(name, { full = false, clip } = {}) {
   await page.waitForTimeout(700);
   await page.evaluate(() => document.querySelectorAll("[data-sonner-toast]").forEach((t) => t.remove()));
   await page.screenshot({ path: `${out}/${name}.png`, fullPage: full, clip });
-  console.log(`saved ${name}`);
+  process.stdout.write(`saved ${name}\n`);
 }
 
 await page.goto("/login", { waitUntil: "networkidle" });
@@ -75,7 +75,7 @@ for (const [name, path] of [["mobile-dashboard", "/dashboard"], ["mobile-subject
   await m.goto(path, { waitUntil: "networkidle" });
   await m.waitForTimeout(700);
   await m.screenshot({ path: `${out}/${name}.png` });
-  console.log(`saved ${name}`);
+  process.stdout.write(`saved ${name}\n`);
 }
 
 await browser.close();

@@ -14,7 +14,7 @@ const page = await context.newPage();
 const shot = async (name) => {
   await page.waitForTimeout(800);
   await page.screenshot({ path: `${out}/${name}.png`, fullPage: true });
-  console.log(`saved ${name}`);
+  process.stdout.write(`saved ${name}\n`);
 };
 
 await page.goto("/");
@@ -89,6 +89,6 @@ const m = await mobile.newPage();
 await m.goto("/dashboard");
 await m.waitForTimeout(800);
 await m.screenshot({ path: `${out}/13-mobile-dashboard.png`, fullPage: true });
-console.log("saved 13-mobile-dashboard");
+process.stdout.write("saved 13-mobile-dashboard\n");
 
 await browser.close();

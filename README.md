@@ -509,9 +509,33 @@ flowchart LR
 
 `make deploy` checks every required setting first and stops with a list of anything missing. It
 then runs Alembic migrations on Supabase, deploys the API to Modal (`deploy/modal.py`), and
-deploys the web app to Vercel (`deploy/vercel.json`). `make deploy-fly` deploys the backup API to
+deploys the web app to Vercel (`frontend/vercel.json`). `make deploy-fly` deploys the backup API to
 Fly.io (`deploy/fly.toml`, buildpacks, no Dockerfile). `deploy/supabase.sql` is generated from the
 Alembic migrations, and CI fails if it drifts.
+
+### Deploying the web app to Vercel from GitHub
+
+1. In Vercel, choose **Add New Project** and import `DHRUVA123175/KINSHIP`.
+2. Set **Root Directory** to `frontend`. This is required: the repository root is the Python
+   backend, and Vercel reads `frontend/vercel.json` only from the root directory you choose.
+   Vercel then detects Next.js, runs `npm ci` and `npm run build` on Node 22, and deploys every
+   push to `main`.
+3. Add these environment variables (Production and Preview) before the first deploy:
+
+   | Variable | Value |
+   |---|---|
+   | `AUTH_SECRET` | `openssl rand -base64 32` |
+   | `AUTH_URL` | Your Vercel URL, for example `https://kinship.vercel.app` |
+   | `GITHUB_OAUTH_CLIENT_ID`, `GITHUB_OAUTH_CLIENT_SECRET` | A GitHub OAuth app whose callback is `<AUTH_URL>/api/auth/callback/github` |
+   | `KINSHIP_API_URL` | The deployed API's public URL (Modal or Fly.io), not localhost |
+   | `JWT_SECRET`, `JWT_AUDIENCE`, `JWT_ISSUER` | Exactly the values the API uses. `JWT_ISSUER` is usually the same as `AUTH_URL` |
+   | `KINSHIP_ADMIN_GITHUB_IDS`, `KINSHIP_CHW_GITHUB_IDS` | Optional comma-separated numeric GitHub ids |
+
+4. Deploy. The build needs no secrets. The app checks its variables on the first request and
+   names any that are missing.
+
+The web app on its own shows the sign-in page. Everything after sign-in calls the API, so the
+backend must be deployed and reachable at `KINSHIP_API_URL` first.
 
 CI: [`ci.yml`](.github/workflows/ci.yml) runs lint, types, all test tiers, and the frontend build on
 every pull request. [`deploy.yml`](.github/workflows/deploy.yml) deploys `main`, and

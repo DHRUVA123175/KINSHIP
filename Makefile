@@ -113,8 +113,8 @@ deploy-backend: ## Deploy the API to Modal (environment MODAL_ENV, secret kinshi
 
 deploy-frontend: ## Deploy the Next.js app to Vercel production
 	cd frontend && $(VERCEL) pull --yes --environment=production --token "$$VERCEL_TOKEN"
-	cd frontend && $(VERCEL) build --prod --local-config ../deploy/vercel.json --token "$$VERCEL_TOKEN"
-	cd frontend && $(VERCEL) deploy --prebuilt --prod --local-config ../deploy/vercel.json --token "$$VERCEL_TOKEN"
+	cd frontend && $(VERCEL) build --prod --token "$$VERCEL_TOKEN"
+	cd frontend && $(VERCEL) deploy --prebuilt --prod --token "$$VERCEL_TOKEN"
 
 deploy-fly: ## Deploy the API to Fly.io (backup target)
 	flyctl deploy --config deploy/fly.toml --remote-only
