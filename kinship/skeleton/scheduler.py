@@ -181,7 +181,7 @@ class Scheduler:
         """(hook, fire time) for every enabled cron hook with a fire time in ``(since, now]``.
 
         Serverless deployments call this from a periodic function instead of running
-        APScheduler in a web container (see deploy/modal.py).
+        APScheduler in a web container (see deploy/modal_app.py).
         """
         due: list[tuple[str, datetime]] = []
         for hook in self.hooks:

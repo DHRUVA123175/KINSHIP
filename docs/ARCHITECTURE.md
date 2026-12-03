@@ -411,7 +411,7 @@ kinship/
 │   └── e2e/                        # Playwright
 ├── alembic/                        # DB migrations
 ├── deploy/
-│   ├── modal.py
+│   ├── modal_app.py
 │   └── fly.toml
 ├── pyproject.toml                  # uv-managed
 ├── .env.example

@@ -3,7 +3,7 @@
 No Dockerfile anywhere. Secrets only in platform secret stores.
 
 ## 1. Modal (primary API target)
-`deploy/modal.py`: image from `pyproject.toml` and `uv.lock`, Tesseract, and the baked MiniLM
+`deploy/modal_app.py`: image from `pyproject.toml` and `uv.lock`, Tesseract, and the baked MiniLM
 model; secrets from `modal.Secret.from_name("kinship-prod")` in each Modal environment
 (`staging`, `main`); `min_containers=0`; memory snapshots for warm restores; one container while
 SSE buffers and rate limits are per process.

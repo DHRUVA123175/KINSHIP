@@ -3,7 +3,7 @@
 """Modal deployment of the KINSHIP FastAPI backend (primary target). No Dockerfile.
 
 Spec: .kiro/specs/deployment/requirements.md, section 1. Deploy with ``make deploy-backend``
-(``modal deploy deploy/modal.py``), or everything at once with ``make deploy``.
+(``modal deploy deploy/modal_app.py``), or everything at once with ``make deploy``.
 
 * Secrets come only from the Modal secret ``kinship-prod`` (one per Modal environment: the
   ``staging`` and ``main`` environments each hold their own). Nothing secret is in this file.

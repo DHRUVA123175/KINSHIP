@@ -1,7 +1,7 @@
 """Serverless scheduler entry point: fire due cron hooks once, run their turns, exit.
 
 Spec: .kiro/specs/deployment/requirements.md, section 2. Used by the Modal periodic function in
-``deploy/modal.py`` (web containers scale to zero, so they must not own the schedule) and by
+``deploy/modal_app.py`` (web containers scale to zero, so they must not own the schedule) and by
 ``make cron`` locally. Each fire time has a deterministic idempotency key, so overlapping or
 retried windows start each turn once. Turns run to completion or a HITL pause in this process;
 paused turns resume from the shared Postgres checkpoint through the web API.

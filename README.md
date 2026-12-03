@@ -508,7 +508,7 @@ flowchart LR
 ```
 
 `make deploy` checks every required setting first and stops with a list of anything missing. It
-then runs Alembic migrations on Supabase, deploys the API to Modal (`deploy/modal.py`), and
+then runs Alembic migrations on Supabase, deploys the API to Modal (`deploy/modal_app.py`), and
 deploys the web app to Vercel (`frontend/vercel.json`). `make deploy-fly` deploys the backup API to
 Fly.io (`deploy/fly.toml`, buildpacks, no Dockerfile). `deploy/supabase.sql` is generated from the
 Alembic migrations, and CI fails if it drifts.

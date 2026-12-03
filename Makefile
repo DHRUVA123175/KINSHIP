@@ -109,7 +109,7 @@ deploy-check: ## Fail early when deploy credentials are missing (names only, nev
 	if [ -n "$$missing" ]; then echo "missing deploy settings:$$missing"; exit 1; fi
 
 deploy-backend: ## Deploy the API to Modal (environment MODAL_ENV, secret kinship-prod)
-	$(MODAL) deploy --env $(MODAL_ENV) deploy/modal.py
+	$(MODAL) deploy --env $(MODAL_ENV) deploy/modal_app.py
 
 deploy-frontend: ## Deploy the Next.js app to Vercel production
 	cd frontend && $(VERCEL) pull --yes --environment=production --token "$$VERCEL_TOKEN"
