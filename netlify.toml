@@ -1,0 +1,16 @@
+# Netlify (and Bolt hosting, which publishes to Netlify) build for the KINSHIP web app.
+# The repository root is the Python backend; the Next.js app lives in frontend/.
+# The backend runs separately (deploy/modal_app.py) and is reached at KINSHIP_API_URL.
+
+[build]
+  base = "frontend"
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
+  NEXT_TELEMETRY_DISABLED = "1"
+
+# Netlify's Next.js runtime (OpenNext): server routes, API routes, and middleware as functions.
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
